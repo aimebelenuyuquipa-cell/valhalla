@@ -10,21 +10,18 @@
         <link href="css/home.css" rel="stylesheet" />
     </head>
     <body>
-        <!-- Navigation-->
-        <nav class="navbar navbar-expand-lg navbar-light" id="mainNav">
-            <div class="container px-4 px-lg-5">
-                <a class="navbar-brand" href="index.html">Start Bootstrap</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-                    Menu
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarResponsive">
-                    <ul class="navbar-nav ms-auto py-4 py-lg-0">
-                        <li class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="index.html">Home</a></li>
-                        <li class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="about.html">Acerca de</a></li>
-                        <li class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="post.html">Post de ejemplo</a></li>
-                        <li class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="contact.html">Contacto</a></li>
-                    </ul>
+        <nav class="navbar valhalla-nav" aria-label="Navegación principal">
+            <div class="container nav-inner">
+                <a class="navbar-brand brand" href="index.html" aria-label="Valhalla, inicio">
+                    <span class="brand-mark" aria-hidden="true">
+                        <img src="assets/img/logo_valh.png" alt="Logo Valhalla">
+                    </span>
+                    <span>valhalla</span>
+                </a>
+                <div class="nav-links">
+                    <a class="nav-link" href="#galeria">Galería</a>
+                    <a class="nav-link" href="#eventos">Eventos</a>
+                    <a class="login-link" href="#iniciar-sesion">Iniciar sesión <span aria-hidden="true">↗</span></a>
                 </div>
             </div>
         </nav>
@@ -114,6 +111,18 @@
                     <div class="more-events">
                         <a href="#eventos">Ver todas las crónicas <span aria-hidden="true">→</span></a>
                     </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="container footer-inner">
+                <a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><img src="assets/img/logo_valh.png" alt="Logo Valhalla"></span><span>valhalla</span></a>
+                <p>Un espacio para encontrarnos y recordar.</p>
+                <div class="footer-bottom">
+                    <span>© 2026 Valhalla Comunidad</span>
+                    <a href="#iniciar-sesion" id="iniciar-sesion">Iniciar sesión</a>
+                    <a href="#galeria">Volver arriba ↑</a>
                 </div>
             </div>
         </footer>
