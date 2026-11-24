@@ -698,3 +698,9 @@ a {
         transition-duration: 0.01ms !important;
     }
 }
+header.hero {
+  background-image: linear-gradient(rgba(12, 59, 54, 0.72), rgba(12, 59, 54, 0.72)), url("seets/img/fondo.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
