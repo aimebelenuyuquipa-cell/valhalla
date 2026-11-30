@@ -25,7 +25,7 @@
                 </div>
             </div>
         </nav>
-      </head> <header class="hero">
+        <header class="hero">
             <div class="hero-orbit hero-orbit-one" aria-hidden="true"></div>
             <div class="hero-orbit hero-orbit-two" aria-hidden="true"></div>
             <div class="container hero-content">
@@ -54,12 +54,12 @@
                     </div>
 
                     <div class="gallery-filter" aria-label="Categorías de contenido">
-                        <a class="filter-link active" href="#eventos">Galeria <span>03</span></a>
-                        <a class="filter-link" href="#galeria">Eventos  <span>12</span></a>
+                        <a class="filter-link active" href="#galeria">Galería <span>03</span></a>
+                        <a class="filter-link" href="#eventos">Eventos <span>12</span></a>
                         <p class="filter-caption">Un vistazo a lo que compartimos</p>
                     </div>
 
-                    <div class="row g-4 event-grid" id="eventos">
+                    <div class="row g-4 event-grid" id="galeria-eventos">
                         <div class="col-md-6 col-lg-4">
                             <article class="card event-card">
                                 <a class="event-art event-art-one" href="#evento-noche" aria-label="Ver crónica: Una noche para recordar">
@@ -107,7 +107,76 @@
                         </div>
                     </div>
                     <div class="more-events">
-                        <a href="#eventos">Ver todas los eventos <span aria-hidden="true">→</span></a>
+                        <a href="#eventos">Ver todos los eventos <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="events-section" id="eventos" aria-labelledby="events-title">
+                <div class="container">
+                    <div class="events-heading">
+                        <div>
+                            <p class="eyebrow section-eyebrow">PLANES PARA COMPARTIR</p>
+                            <h2 id="events-title">Eventos activos</h2>
+                            <p class="events-intro">Encuentra un plan, súmate y conversa con la comunidad.</p>
+                        </div>
+                        <a class="btn create-event-button" href="#iniciar-sesion">
+                            <span aria-hidden="true">＋</span> Crear evento
+                        </a>
+                    </div>
+
+                    <form class="event-search" role="search" aria-label="Buscar eventos">
+                        <label class="visually-hidden" for="event-search-input">Buscar eventos activos</label>
+                        <span class="search-icon" aria-hidden="true">⌕</span>
+                        <input id="event-search-input" type="search" placeholder="Buscar eventos activos..." autocomplete="off">
+                        <span class="search-hint">Prueba con un nombre o actividad</span>
+                    </form>
+
+                    <div class="event-feed" id="event-feed" aria-live="polite">
+                        <article class="discussion-card" data-event-card>
+                            <header class="discussion-header">
+                                <div class="discussion-author">
+                                    <span class="author-avatar discussion-avatar">M</span>
+                                    <div>
+                                        <p class="discussion-author-name">Martina Rojas</p>
+                                        <p class="discussion-author-meta">Organizadora <span aria-hidden="true">·</span> hace 2 horas</p>
+                                    </div>
+                                </div>
+                                <span class="group-badge"><span aria-hidden="true">◎</span> Inscripción grupal</span>
+                            </header>
+
+                            <div class="discussion-content">
+                                <p class="discussion-date"><span aria-hidden="true">◷</span> Sábado 12 de diciembre <span aria-hidden="true">·</span> 18:30</p>
+                                <h3>Noche de juegos y buena compañía</h3>
+                                <p>Nos juntamos para compartir juegos de mesa, algo rico y una noche sin apuro. Puedes venir con amigos o sumarte por tu cuenta: ¡acá siempre hay lugar para alguien más!</p>
+                                <div class="discussion-details">
+                                    <span><span aria-hidden="true">⌖</span> Centro cultural Valhalla</span>
+                                    <span><span aria-hidden="true">♧</span> 8 personas inscritas</span>
+                                </div>
+                            </div>
+
+                            <section class="comments" aria-label="Comentarios del evento">
+                                <button class="comments-toggle" type="button" aria-expanded="true" aria-controls="event-comments">
+                                    <span>Conversación</span>
+                                    <span class="comments-count">2 comentarios <span aria-hidden="true">⌄</span></span>
+                                </button>
+                                <div class="comments-content" id="event-comments">
+                                    <div class="comment">
+                                        <span class="author-avatar avatar-pink" aria-hidden="true">L</span>
+                                        <p><strong>Lucía</strong> ¡Me sumo! Llevo un juego de cartas que está buenísimo.</p>
+                                    </div>
+                                    <div class="comment">
+                                        <span class="author-avatar avatar-green" aria-hidden="true">S</span>
+                                        <p><strong>Santi</strong> ¿Hace falta inscribirse con el grupo o puedo ir solo?</p>
+                                    </div>
+                                    <div class="comment-prompt">
+                                        <p>¿Tienes algo para compartir?</p>
+                                        <a class="btn comment-login-button" href="#iniciar-sesion">Inicia sesión para comentar <span aria-hidden="true">→</span></a>
+                                    </div>
+                                </div>
+                            </section>
+                        </article>
+                        <p class="event-empty-state" id="event-empty-state" hidden>No encontramos eventos con esa búsqueda. Prueba con otra palabra.</p>
                     </div>
                 </div>
             </section>
@@ -123,6 +192,7 @@
                 </div>
             </div>
         </footer>
+        <script src="js/events.js"></script>
     </body>
 </html>
 
