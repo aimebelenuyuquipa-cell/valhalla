@@ -125,15 +125,8 @@
                         </a>
                     </div>
 
-                    <form class="event-search" role="search" aria-label="Buscar eventos">
-                        <label class="visually-hidden" for="event-search-input">Buscar eventos activos</label>
-                        <span class="search-icon" aria-hidden="true">⌕</span>
-                        <input id="event-search-input" type="search" placeholder="Buscar eventos activos..." autocomplete="off">
-                        <span class="search-hint">Prueba con un nombre o actividad</span>
-                    </form>
-
-                    <div class="event-feed" id="event-feed" aria-live="polite">
-                        <article class="discussion-card" data-event-card>
+                    <div class="event-feed">
+                        <article class="discussion-card">
                             <header class="discussion-header">
                                 <div class="discussion-author">
                                     <span class="author-avatar discussion-avatar">M</span>
@@ -155,12 +148,12 @@
                                 </div>
                             </div>
 
-                            <section class="comments" aria-label="Comentarios del evento">
-                                <button class="comments-toggle" type="button" aria-expanded="true" aria-controls="event-comments">
+                            <details class="comments" open>
+                                <summary>
                                     <span>Conversación</span>
                                     <span class="comments-count">2 comentarios <span aria-hidden="true">⌄</span></span>
-                                </button>
-                                <div class="comments-content" id="event-comments">
+                                </summary>
+                                <div class="comments-content">
                                     <div class="comment">
                                         <span class="author-avatar avatar-pink" aria-hidden="true">L</span>
                                         <p><strong>Lucía</strong> ¡Me sumo! Llevo un juego de cartas que está buenísimo.</p>
@@ -174,25 +167,36 @@
                                         <a class="btn comment-login-button" href="#iniciar-sesion">Inicia sesión para comentar <span aria-hidden="true">→</span></a>
                                     </div>
                                 </div>
-                            </section>
+                            </details>
                         </article>
-                        <p class="event-empty-state" id="event-empty-state" hidden>No encontramos eventos con esa búsqueda. Prueba con otra palabra.</p>
                     </div>
                 </div>
             </section>
         </main>
         <footer class="site-footer">
             <div class="container footer-inner">
+                <section class="footer-social" aria-labelledby="footer-social-title">
+                    <p class="footer-social-eyebrow">SÍGUENOS Y ÚNETE A NUESTRA COMUNIDAD</p>
+                    <h2 id="footer-social-title">NUESTRAS REDES</h2>
+                    <a class="footer-social-link" href="https://discord.gg/m78gtqcug2" target="_blank" rel="noopener noreferrer" aria-label="Únete al servidor de Valhalla en Discord (se abre en una pestaña nueva)">
+                        <span class="footer-social-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <path fill="currentColor" d="M19.7 5.3a18.7 18.7 0 0 0-4.6-1.4l-.6 1.2a17.2 17.2 0 0 0-5 0l-.6-1.2a18.7 18.7 0 0 0-4.6 1.4C1.4 9.5.6 13.6 1 17.6a18.8 18.8 0 0 0 5.7 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.4 13.4 0 0 0 11 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a18.8 18.8 0 0 0 5.7-2.9c.5-4.6-.8-8.6-3.3-12.3ZM8.7 15.4c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/>
+                            </svg>
+                        </span>
+                        <span class="footer-social-name">Servidor Discord</span>
+                        <span class="footer-social-description">Únete a la comunidad</span>
+                    </a>
+                </section>
                 <a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><img src="assets/img/logo_valh.png" alt="Logo Valhalla"></span><span>valhalla</span></a>
                 <p>Un espacio para encontrarnos y recordar.</p>
                 <div class="footer-bottom">
-                    <span>© 2026 Valhalla Comunidad</span>
-                    <a href="#iniciar-sesion" id="iniciar-sesion">Iniciar sesión</a>
+                    <span>© 2026 Valhalla Comunidad</span> 
+                    <a href="#iniciar-sesion" id="iniciar-sesion">Iniciar sesión</a> 
                     <a href="#galeria">Volver arriba ↑</a>
                 </div>
             </div>
         </footer>
-        <script src="js/events.js"></script>
     </body>
 </html>
 
