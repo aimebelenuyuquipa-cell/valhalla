@@ -120,9 +120,9 @@
                             <h2 id="events-title">Eventos activos</h2>
                             <p class="events-intro">Encuentra un plan, súmate y conversa con la comunidad.</p>
                         </div>
-                        <a class="btn create-event-button" href="#iniciar-sesion">
+                        <button class="btn create-event-button" type="button" popovertarget="create-event-popover">
                             <span aria-hidden="true">＋</span> Crear evento
-                        </a>
+                        </button>
                     </div>
 
                     <div class="event-feed">
@@ -170,6 +170,47 @@
                             </details>
                         </article>
                     </div>
+                </div>
+            </section>
+            <section class="create-event-popover" id="create-event-popover" popover="auto" aria-labelledby="create-event-title">
+                <div class="create-event-dialog">
+                    <header class="create-event-header">
+                        <div>
+                            <p class="eyebrow">PLANES PARA COMPARTIR</p>
+                            <h2 id="create-event-title">Crea un evento</h2>
+                            <p>Completa los datos y prepara un nuevo encuentro.</p>
+                        </div>
+                        <button class="create-event-close" type="button" popovertarget="create-event-popover" popovertargetaction="hide" aria-label="Cerrar ventana">×</button>
+                    </header>
+                    <form class="create-event-form">
+                        <label class="create-event-field">
+                            <span>Título del evento</span>
+                            <input name="titulo" type="text" placeholder="Ej. Tarde de juegos" maxlength="80" required />
+                        </label>
+                        <div class="create-event-row">
+                            <label class="create-event-field">
+                                <span>Fecha y hora</span>
+                                <input name="fecha" type="datetime-local" required />
+                            </label>
+                            <label class="create-event-field">
+                                <span>Lugar</span>
+                                <input name="lugar" type="text" placeholder="Dirección o espacio" maxlength="120" required />
+                            </label>
+                        </div>
+                        <label class="create-event-field">
+                            <span>Descripción</span>
+                            <textarea name="descripcion" rows="4" placeholder="¿Qué haremos en este encuentro?" maxlength="600" required></textarea>
+                        </label>
+                        <label class="create-event-field create-event-cover">
+                            <span>Imagen de portada</span>
+                            <input name="portada" type="file" accept="image/*" required />
+                            <small>Elige una imagen desde tu dispositivo.</small>
+                        </label>
+                        <div class="create-event-actions">
+                            <button class="create-event-cancel" type="button" popovertarget="create-event-popover" popovertargetaction="hide">Cancelar</button>
+                            <button class="create-event-submit" type="submit">Publicar evento <span aria-hidden="true">→</span></button>
+                        </div>
+                    </form>
                 </div>
             </section>
         </main>
