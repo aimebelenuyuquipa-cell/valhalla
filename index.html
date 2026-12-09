@@ -50,7 +50,9 @@
                             <p class="eyebrow section-eyebrow">MOMENTOS DE LA COMUNIDAD</p>
                             <h2>Galería</h2>
                         </div>
-                        <a class="btn upload-button" href="#iniciar-sesion"><span aria-hidden="true">＋</span> Subir capturas</a>
+                        <button class="btn upload-button" type="button" popovertarget="create-capture-popover">
+                            <span aria-hidden="true">＋</span> Subir capturas
+                        </button>
                     </div>
 
                     <div class="gallery-filter" aria-label="Categorías de contenido">
@@ -109,6 +111,52 @@
                     <div class="more-events">
                         <a href="#eventos">Ver todos los eventos <span aria-hidden="true">→</span></a>
                     </div>
+                </div>
+            </section>
+
+            <section class="create-capture-popover" id="create-capture-popover" popover="auto" aria-labelledby="create-capture-title">
+                <div class="create-capture-dialog">
+                    <header class="create-capture-header">
+                        <div>
+                            <p class="eyebrow">MOMENTOS DE LA COMUNIDAD</p>
+                            <h2 id="create-capture-title">Subir nueva captura</h2>
+                        </div>
+                        <button class="create-capture-close" type="button" popovertarget="create-capture-popover" popovertargetaction="hide" aria-label="Cerrar ventana">×</button>
+                    </header>
+                    <form class="create-capture-form">
+                        <label class="capture-dropzone">
+                            <svg class="capture-upload-icon" viewBox="0 0 32 32" aria-hidden="true">
+                                <path d="M5 22V7a2 2 0 0 1 2-2h13M5 22l6-6 4 4 3-3 5 5M21 5v8m-4-4h8M5 25h22M23 18l4 4m-4-4-4 4" />
+                            </svg>
+                            <strong>Arrastra tus capturas aquí o haz clic para buscar</strong>
+                            <span>JPG, PNG o WEBP · Hasta 5 imágenes por publicación</span>
+                            <input name="imagenes" type="file" accept="image/*" multiple required aria-label="Elegir hasta 5 imágenes para la publicación" />
+                        </label>
+                        <label class="create-capture-field">
+                            <span>Título del momento</span>
+                            <input name="titulo" type="text" placeholder="Ej. Una noche para recordar" maxlength="80" required />
+                        </label>
+                        <label class="create-capture-field">
+                            <span>Categoría</span>
+                            <select name="categoria" required>
+                                <option value="" selected disabled>Elige una categoría</option>
+                                <option value="divertido">Divertido</option>
+                                <option value="casual">Casual</option>
+                                <option value="triste">Triste</option>
+                                <option value="polemico">Polémico</option>
+                                <option value="conmovedor">Conmovedor</option>
+                                <option value="romantico">Romántico</option>
+                            </select>
+                        </label>
+                        <label class="create-capture-field">
+                            <span>Descripción corta <small>(opcional)</small></span>
+                            <textarea name="descripcion" rows="3" placeholder="Cuéntanos un poco sobre este momento..." maxlength="500"></textarea>
+                        </label>
+                        <div class="create-capture-actions">
+                            <button class="create-capture-cancel" type="button" popovertarget="create-capture-popover" popovertargetaction="hide">Cancelar</button>
+                            <button class="create-capture-submit" type="button">Publicar captura</button>
+                        </div>
+                    </form>
                 </div>
             </section>
 

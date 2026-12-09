@@ -1291,15 +1291,15 @@ body {
     margin: auto;
     padding: 0;
     overflow: auto;
-    border: 1px solid rgba(2, 41, 54, 0.12);
+    border: 1px solid #285160;
     border-radius: 8px;
-    background: #f7faf8;
-    color: var(--valhalla-ink);
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+    background: #0b303d;
+    color: #e8f1f3;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
 }
 
 .create-event-popover::backdrop {
-    background: rgba(1, 21, 28, 0.72);
+    background: rgba(0, 16, 22, 0.78);
     backdrop-filter: blur(3px);
 }
 
@@ -1317,7 +1317,7 @@ body {
 
 .create-event-header .eyebrow {
     margin: 0 0 8px;
-    color: #55766f;
+    color: #79b7c5;
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -1325,7 +1325,7 @@ body {
 
 .create-event-header h2 {
     margin: 0;
-    color: var(--valhalla-ink);
+    color: #f2f7f8;
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(1.8rem, 5vw, 2.3rem);
     font-weight: 500;
@@ -1334,7 +1334,7 @@ body {
 
 .create-event-header > div > p:last-child {
     margin: 8px 0 0;
-    color: #637a76;
+    color: #a7c0c6;
     font-size: 0.88rem;
 }
 
@@ -1344,10 +1344,10 @@ body {
     height: 38px;
     flex: 0 0 38px;
     place-items: center;
-    border: 1px solid rgba(2, 41, 54, 0.18);
+    border: 1px solid rgba(190, 219, 224, 0.24);
     border-radius: 50%;
     background: transparent;
-    color: var(--valhalla-ink);
+    color: #a7c0c6;
     font-size: 1.5rem;
     line-height: 1;
     cursor: pointer;
@@ -1367,7 +1367,7 @@ body {
 .create-event-field {
     display: grid;
     gap: 7px;
-    color: var(--valhalla-ink);
+    color: #e3edef;
     font-size: 0.82rem;
     font-weight: 700;
 }
@@ -1377,10 +1377,10 @@ body {
     width: 100%;
     min-height: 46px;
     padding: 11px 12px;
-    border: 1px solid #cbd9d5;
+    border: 1px solid #315765;
     border-radius: 4px;
-    background: #ffffff;
-    color: var(--valhalla-ink);
+    background: #092a35;
+    color: #e8f1f3;
     font: inherit;
     font-size: 0.9rem;
 }
@@ -1392,7 +1392,7 @@ body {
 
 .create-event-field input::placeholder,
 .create-event-field textarea::placeholder {
-    color: #82938f;
+    color: #829da5;
     font-weight: 400;
 }
 
@@ -1401,7 +1401,7 @@ body {
 .create-event-close:focus-visible,
 .create-event-cancel:focus-visible,
 .create-event-submit:focus-visible {
-    outline: 3px solid rgba(38, 129, 111, 0.35);
+    outline: 3px solid rgba(121, 183, 197, 0.45);
     outline-offset: 2px;
 }
 
@@ -1410,8 +1410,13 @@ body {
     font-size: 0.8rem;
 }
 
+.create-event-cover input::file-selector-button {
+    background-color: #092a35;
+    color: #e8f1f3;
+}
+
 .create-event-cover small {
-    color: #637a76;
+    color: #91aeb5;
     font-size: 0.75rem;
     font-weight: 400;
 }
@@ -1427,7 +1432,7 @@ body {
 .create-event-submit {
     min-height: 44px;
     padding: 10px 16px;
-    border: 1px solid var(--valhalla-ink);
+    border: 1px solid #426371;
     border-radius: 3px;
     font: inherit;
     font-size: 0.82rem;
@@ -1437,16 +1442,18 @@ body {
 
 .create-event-cancel {
     background: transparent;
-    color: var(--valhalla-ink);
+    color: #dce8eb;
 }
 
 .create-event-submit {
-    background: var(--valhalla-ink);
-    color: #ffffff;
+    border-color: #b8d5dc;
+    background: #c9e2e7;
+    color: #092a35;
 }
 
 .create-event-submit:hover {
-    background: #0c3f51;
+    border-color: #e0f0f3;
+    background: #e0f0f3;
 }
 
 @media (max-width: 575.98px) {
@@ -1488,4 +1495,242 @@ body {
 
 .footer-bottom {
     border-color: rgba(255, 255, 255, 0.25);
+}
+
+.upload-button {
+    background: #022936;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.create-capture-popover {
+    position: fixed;
+    inset: 0;
+    width: min(420px, calc(100% - 48px));
+    max-height: min(90vh, 620px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #285160;
+    border-radius: 8px;
+    background: #0b303d;
+    color: #e8f1f3;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+}
+
+.create-capture-popover::backdrop {
+    background: rgba(0, 16, 22, 0.78);
+    backdrop-filter: blur(3px);
+}
+
+.create-capture-dialog {
+    padding: 0;
+}
+
+.create-capture-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid rgba(189, 221, 226, 0.14);
+}
+
+.create-capture-header .eyebrow {
+    margin: 0 0 6px;
+    color: #79b7c5;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.create-capture-header h2 {
+    margin: 0;
+    color: #f2f7f8;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.create-capture-close {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #a7c0c6;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.create-capture-form {
+    display: grid;
+    gap: 12px;
+    padding: 15px 20px 18px;
+}
+
+.capture-dropzone {
+    position: relative;
+    display: grid;
+    min-height: 120px;
+    align-content: center;
+    justify-items: center;
+    gap: 7px;
+    padding: 14px;
+    overflow: hidden;
+    border: 1px dashed #416978;
+    border-radius: 5px;
+    background: rgba(6, 34, 44, 0.5);
+    color: #e1ecef;
+    text-align: center;
+    cursor: pointer;
+}
+
+.capture-dropzone:focus-within {
+    outline: 3px solid rgba(121, 183, 197, 0.45);
+    outline-offset: 2px;
+}
+
+.capture-upload-icon {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: #8abac5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+}
+
+.capture-dropzone strong {
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.capture-dropzone > span {
+    color: #91aeb5;
+    font-size: 0.62rem;
+    font-weight: 400;
+}
+
+.capture-dropzone input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.create-capture-field {
+    display: grid;
+    gap: 5px;
+    color: #e3edef;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.create-capture-field input,
+.create-capture-field select,
+.create-capture-field textarea {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 9px;
+    border: 1px solid #315765;
+    border-radius: 4px;
+    background: #092a35;
+    color: #e8f1f3;
+    font: inherit;
+    font-size: 0.72rem;
+}
+
+.create-capture-field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23a7c0c6' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+}
+
+.create-capture-field option {
+    background: #092a35;
+    color: #e8f1f3;
+}
+
+.create-capture-field textarea {
+    min-height: 58px;
+    resize: vertical;
+}
+
+.create-capture-field input::placeholder,
+.create-capture-field textarea::placeholder {
+    color: #829da5;
+    font-weight: 400;
+}
+
+.create-capture-field small {
+    color: #91aeb5;
+    font-size: 0.65rem;
+    font-weight: 400;
+}
+
+.create-capture-field input:focus-visible,
+.create-capture-field select:focus-visible,
+.create-capture-field textarea:focus-visible,
+.create-capture-close:focus-visible,
+.create-capture-cancel:focus-visible,
+.create-capture-submit:focus-visible {
+    outline: 3px solid rgba(121, 183, 197, 0.45);
+    outline-offset: 2px;
+}
+
+.create-capture-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 1px;
+    padding-top: 13px;
+    border-top: 1px solid rgba(189, 221, 226, 0.14);
+}
+
+.create-capture-cancel,
+.create-capture-submit {
+    min-height: 36px;
+    padding: 7px 12px;
+    border: 1px solid #426371;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.create-capture-cancel {
+    background: transparent;
+    color: #dce8eb;
+}
+
+.create-capture-submit {
+    border-color: #b8d5dc;
+    background: #c9e2e7;
+    color: #092a35;
+}
+
+.create-capture-submit:hover {
+    border-color: #e0f0f3;
+    background: #e0f0f3;
+}
+
+@media (max-width: 575.98px) {
+    .create-capture-header {
+        padding: 16px 16px 13px;
+    }
+
+    .create-capture-form {
+        padding: 13px 16px 16px;
+    }
 }
