@@ -1,0 +1,33 @@
+# Consulta la base de datos una vez por día para que Supabase no pause
+# el proyecto gratuito por inactividad. Ver docs/PLAN.md.
+name: Mantener activo Supabase
+
+on:
+  schedule:
+    # Todos los días a las 12:17 UTC. Un minuto distinto de :00 evita
+    # las demoras de GitHub en los horarios más cargados.
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar la tabla perfiles
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLIC_KEY: ${{ secrets.SUPABASE_PUBLIC_KEY }}
+        run: |
+          set -eo pipefail
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLIC_KEY" ]; then
+            echo "::notice::Faltan los secretos SUPABASE_URL o SUPABASE_PUBLIC_KEY. No se consulta la base de datos."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 \
+            --header "apikey: $SUPABASE_PUBLIC_KEY" \
+            --output /dev/null \
+            "$SUPABASE_URL/rest/v1/perfiles?select=id&limit=1"
+          echo "Supabase respondió correctamente."
