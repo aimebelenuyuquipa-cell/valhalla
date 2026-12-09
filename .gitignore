@@ -1,0 +1,10 @@
+# Visual Studio
+.vs/
+
+# Sistema operativo
+Thumbs.db
+.DS_Store
+
+# Variables de entorno (claves de Supabase, etc.)
+.env
+.env.*
