@@ -686,22 +686,6 @@ a {
     font-size: 0.7rem;
 }
 
-.group-badge {
-    padding: 7px 10px;
-    border: 1px solid rgba(5, 86, 74, 0.17);
-    border-radius: 20px;
-    background: #f1f8f5;
-    color: var(--valhalla-green);
-    font-size: 0.68rem;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.group-badge span {
-    margin-right: 4px;
-    color: var(--valhalla-pink);
-}
-
 .discussion-content {
     padding: 22px 22px 18px;
 }
@@ -1176,7 +1160,6 @@ body {
 .comments summary,
 .comments-count,
 .comments-count span,
-.group-badge span,
 .art-label span,
 .filter-link,
 .filter-link.active,
@@ -1480,7 +1463,6 @@ body {
     color: #ffffff;
 }
 
-.group-badge,
 .comment-prompt {
     border-color: rgba(255, 255, 255, 0.25);
     background: #0c3f51;
