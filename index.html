@@ -8,6 +8,7 @@
         <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
         <link href="css/styles.css" rel="stylesheet" />
         <link href="css/home.css" rel="stylesheet" />
+        <script type="module" src="js/auth.js"></script>
     </head>
     <body>
         <nav class="navbar valhalla-nav" aria-label="Navegación principal">
@@ -21,11 +22,19 @@
                 <div class="nav-links">
                     <a class="nav-link" href="#galeria">Galería</a>
                     <a class="nav-link" href="#eventos">Eventos</a>
-                    <a class="login-link" href="#iniciar-sesion">Iniciar sesión <span aria-hidden="true">↗</span></a>
+                    <button class="login-link" type="button" popovertarget="login-popover" data-sin-sesion>Iniciar sesión <span aria-hidden="true">↗</span></button>
+                    <div class="session-menu" data-con-sesion data-menu-sesion hidden>
+                        <span class="session-avatar" aria-hidden="true">
+                            <img data-avatar-imagen alt="" hidden />
+                            <span data-avatar-inicial></span>
+                        </span>
+                        <span class="session-name" data-nombre></span>
+                        <button class="session-logout" type="button" data-accion="cerrar-sesion">Cerrar sesión</button>
+                    </div>
                 </div>
             </div>
         </nav>
-      </head> <header class="hero">
+        <header class="hero">
             <div class="hero-orbit hero-orbit-one" aria-hidden="true"></div>
             <div class="hero-orbit hero-orbit-two" aria-hidden="true"></div>
             <div class="container hero-content">
@@ -50,20 +59,22 @@
                             <p class="eyebrow section-eyebrow">MOMENTOS DE LA COMUNIDAD</p>
                             <h2>Galería</h2>
                         </div>
-                        <a class="btn upload-button" href="#iniciar-sesion"><span aria-hidden="true">＋</span> Subir capturas</a>
+                        <button class="btn upload-button" type="button" popovertarget="create-capture-popover">
+                            <span aria-hidden="true">＋</span> Subir capturas
+                        </button>
                     </div>
 
                     <div class="gallery-filter" aria-label="Categorías de contenido">
-                        <a class="filter-link active" href="#eventos">Crónicas <span>03</span></a>
-                        <a class="filter-link" href="#galeria">Galería <span>12</span></a>
+                        <a class="filter-link active" href="#galeria">Galería <span>03</span></a>
+                        <a class="filter-link" href="#eventos">Eventos <span>12</span></a>
                         <p class="filter-caption">Un vistazo a lo que compartimos</p>
                     </div>
 
-                    <div class="row g-4 event-grid" id="eventos">
+                    <div class="row g-4 event-grid" id="galeria-eventos">
                         <div class="col-md-6 col-lg-4">
                             <article class="card event-card">
                                 <a class="event-art event-art-one" href="#evento-noche" aria-label="Ver crónica: Una noche para recordar">
-                                    <span class="art-label">CRÓNICA <span aria-hidden="true">↗</span></span>
+                                    <span class="art-label">Eventos <span aria-hidden="true">↗</span></span>
                                     <span class="art-sun" aria-hidden="true"></span>
                                     <span class="art-caption" aria-hidden="true">NOCHE<br />ABIERTA</span>
                                 </a>
@@ -78,7 +89,7 @@
                         <div class="col-md-6 col-lg-4">
                             <article class="card event-card">
                                 <a class="event-art event-art-two" href="#evento-taller" aria-label="Ver crónica: Ideas que se hicieron realidad">
-                                    <span class="art-label">CRÓNICA <span aria-hidden="true">↗</span></span>
+                                    <span class="art-label">Eventos <span aria-hidden="true">↗</span></span>
                                     <span class="art-sun" aria-hidden="true"></span>
                                     <span class="art-caption" aria-hidden="true">IDEAS<br />EN COMÚN</span>
                                 </a>
@@ -93,7 +104,7 @@
                         <div class="col-md-6 col-lg-4">
                             <article class="card event-card">
                                 <a class="event-art event-art-three" href="#evento-picnic" aria-label="Ver crónica: Domingo sin apuro">
-                                    <span class="art-label">CRÓNICA <span aria-hidden="true">↗</span></span>
+                                    <span class="art-label">Eventos <span aria-hidden="true">↗</span></span>
                                     <span class="art-sun" aria-hidden="true"></span>
                                     <span class="art-caption" aria-hidden="true">DOMINGO<br />SIN APURO</span>
                                 </a>
@@ -107,18 +118,234 @@
                         </div>
                     </div>
                     <div class="more-events">
-                        <a href="#eventos">Ver todas las crónicas <span aria-hidden="true">→</span></a>
+                        <a href="#eventos">Ver todos los eventos <span aria-hidden="true">→</span></a>
                     </div>
+                </div>
+            </section>
+
+            <section class="create-capture-popover" id="create-capture-popover" popover="auto" aria-labelledby="create-capture-title">
+                <div class="create-capture-dialog">
+                    <header class="create-capture-header">
+                        <div>
+                            <p class="eyebrow">MOMENTOS DE LA COMUNIDAD</p>
+                            <h2 id="create-capture-title">Subir nueva captura</h2>
+                        </div>
+                        <button class="create-capture-close" type="button" popovertarget="create-capture-popover" popovertargetaction="hide" aria-label="Cerrar ventana">×</button>
+                    </header>
+                    <form class="create-capture-form">
+                        <label class="capture-dropzone">
+                            <svg class="capture-upload-icon" viewBox="0 0 32 32" aria-hidden="true">
+                                <path d="M5 22V7a2 2 0 0 1 2-2h13M5 22l6-6 4 4 3-3 5 5M21 5v8m-4-4h8M5 25h22M23 18l4 4m-4-4-4 4" />
+                            </svg>
+                            <strong>Arrastra tus capturas aquí o haz clic para buscar</strong>
+                            <span>JPG, PNG o WEBP · Hasta 5 imágenes por publicación</span>
+                            <input name="imagenes" type="file" accept="image/*" multiple required aria-label="Elegir hasta 5 imágenes para la publicación" />
+                        </label>
+                        <label class="create-capture-field">
+                            <span>Título del momento</span>
+                            <input name="titulo" type="text" placeholder="Ej. Una noche para recordar" maxlength="80" required />
+                        </label>
+                        <label class="create-capture-field">
+                            <span>Categoría</span>
+                            <select name="categoria" required>
+                                <option value="" selected disabled>Elige una categoría</option>
+                                <option value="divertido">Divertido</option>
+                                <option value="casual">Casual</option>
+                                <option value="triste">Triste</option>
+                                <option value="polemico">Polémico</option>
+                                <option value="conmovedor">Conmovedor</option>
+                                <option value="romantico">Romántico</option>
+                            </select>
+                        </label>
+                        <label class="create-capture-field">
+                            <span>Descripción corta <small>(opcional)</small></span>
+                            <textarea name="descripcion" rows="3" placeholder="Cuéntanos un poco sobre este momento..." maxlength="500"></textarea>
+                        </label>
+                        <div class="create-capture-actions">
+                            <button class="create-capture-cancel" type="button" popovertarget="create-capture-popover" popovertargetaction="hide">Cancelar</button>
+                            <button class="create-capture-submit" type="button">Publicar captura</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="events-section" id="eventos" aria-labelledby="events-title">
+                <div class="container">
+                    <div class="events-heading">
+                        <div>
+                            <p class="eyebrow section-eyebrow">PLANES PARA COMPARTIR</p>
+                            <h2 id="events-title">Eventos activos</h2>
+                            <p class="events-intro">Encuentra un plan, súmate y conversa con la comunidad.</p>
+                        </div>
+                        <button class="btn create-event-button" type="button" popovertarget="create-event-popover">
+                            <span aria-hidden="true">＋</span> Crear evento
+                        </button>
+                    </div>
+
+                    <div class="event-feed">
+                        <article class="discussion-card">
+                            <header class="discussion-header">
+                                <div class="discussion-author">
+                                    <span class="author-avatar discussion-avatar">M</span>
+                                    <div>
+                                        <p class="discussion-author-name">Martina Rojas</p>
+                                        <p class="discussion-author-meta">Organizadora <span aria-hidden="true">·</span> hace 2 horas</p>
+                                    </div>
+                                </div>
+                            </header>
+
+                            <div class="discussion-content">
+                                <p class="discussion-date"><span aria-hidden="true">◷</span> Sábado 12 de diciembre <span aria-hidden="true">·</span> 18:30</p>
+                                <h3>Noche de juegos y buena compañía</h3>
+                                <p>Nos juntamos para compartir juegos de mesa, algo rico y una noche sin apuro. Puedes venir con amigos o sumarte por tu cuenta: ¡acá siempre hay lugar para alguien más!</p>
+                                <div class="discussion-details">
+                                    <span><span aria-hidden="true">⌖</span> Centro cultural Valhalla</span>
+                                    <span><span aria-hidden="true">♧</span> 8 personas inscritas</span>
+                                </div>
+                            </div>
+
+                            <details class="comments" open>
+                                <summary>
+                                    <span>Conversación</span>
+                                    <span class="comments-count">2 comentarios <span aria-hidden="true">⌄</span></span>
+                                </summary>
+                                <div class="comments-content">
+                                    <div class="comment">
+                                        <span class="author-avatar avatar-pink" aria-hidden="true">L</span>
+                                        <p><strong>Lucía</strong> ¡Me sumo! Llevo un juego de cartas que está buenísimo.</p>
+                                    </div>
+                                    <div class="comment">
+                                        <span class="author-avatar avatar-green" aria-hidden="true">S</span>
+                                        <p><strong>Santi</strong> ¿Hace falta llevar algo o puedo ir con las manos vacías?</p>
+                                    </div>
+                                    <div class="comment-prompt">
+                                        <p>¿Tienes algo para compartir?</p>
+                                        <button class="btn comment-login-button" type="button" popovertarget="login-popover" data-sin-sesion>Inicia sesión para comentar <span aria-hidden="true">→</span></button>
+                                    </div>
+                                </div>
+                            </details>
+                        </article>
+                    </div>
+                </div>
+            </section>
+            <section class="create-event-popover" id="create-event-popover" popover="auto" aria-labelledby="create-event-title">
+                <div class="create-event-dialog">
+                    <header class="create-event-header">
+                        <div>
+                            <p class="eyebrow">PLANES PARA COMPARTIR</p>
+                            <h2 id="create-event-title">Crea un evento</h2>
+                            <p>Completa los datos y prepara un nuevo encuentro.</p>
+                        </div>
+                        <button class="create-event-close" type="button" popovertarget="create-event-popover" popovertargetaction="hide" aria-label="Cerrar ventana">×</button>
+                    </header>
+                    <form class="create-event-form">
+                        <label class="create-event-field">
+                            <span>Título del evento</span>
+                            <input name="titulo" type="text" placeholder="Ej. Tarde de juegos" maxlength="80" required />
+                        </label>
+                        <div class="create-event-row">
+                            <label class="create-event-field">
+                                <span>Fecha y hora</span>
+                                <input name="fecha" type="datetime-local" required />
+                            </label>
+                            <label class="create-event-field">
+                                <span>Lugar</span>
+                                <input name="lugar" type="text" placeholder="Dirección o espacio" maxlength="120" required />
+                            </label>
+                        </div>
+                        <label class="create-event-field">
+                            <span>Descripción</span>
+                            <textarea name="descripcion" rows="4" placeholder="¿Qué haremos en este encuentro?" maxlength="600" required></textarea>
+                        </label>
+                        <label class="create-event-field create-event-cover">
+                            <span>Imagen de portada</span>
+                            <input name="portada" type="file" accept="image/*" required />
+                            <small>Elige una imagen desde tu dispositivo.</small>
+                        </label>
+                        <div class="create-event-actions">
+                            <button class="create-event-cancel" type="button" popovertarget="create-event-popover" popovertargetaction="hide">Cancelar</button>
+                            <button class="create-event-submit" type="submit">Publicar evento <span aria-hidden="true">→</span></button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            <!-- Las ventanas de cuenta reutilizan los estilos de la ventana "Crea un evento". -->
+            <section class="create-event-popover auth-popover" id="login-popover" popover="auto" aria-labelledby="login-title">
+                <div class="create-event-dialog">
+                    <header class="create-event-header">
+                        <div>
+                            <p class="eyebrow">ÚNETE A LA COMUNIDAD</p>
+                            <h2 id="login-title">Inicia sesión</h2>
+                            <p>Entra con tu cuenta de Discord o recibe un enlace en tu correo.</p>
+                        </div>
+                        <button class="create-event-close" type="button" popovertarget="login-popover" popovertargetaction="hide" aria-label="Cerrar ventana">×</button>
+                    </header>
+                    <div class="create-event-form">
+                        <button class="auth-discord" type="button" data-accion="discord">Continuar con Discord</button>
+                        <p class="auth-separator"><span>o con tu correo</span></p>
+                        <form class="create-event-form" data-formulario="email">
+                            <label class="create-event-field">
+                                <span>Correo electrónico</span>
+                                <input name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required />
+                            </label>
+                            <div class="create-event-actions">
+                                <button class="create-event-submit" type="submit">Recibir un enlace por email</button>
+                            </div>
+                        </form>
+                        <p class="auth-message" data-mensaje role="status" aria-live="polite"></p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="create-event-popover auth-popover" id="username-popover" popover="manual" aria-labelledby="username-title">
+                <div class="create-event-dialog">
+                    <header class="create-event-header">
+                        <div>
+                            <p class="eyebrow">TU PERFIL</p>
+                            <h2 id="username-title">Elige tu nombre</h2>
+                            <p>Tu nombre de usuario aparece en la dirección de tu perfil y no se puede cambiar después.</p>
+                        </div>
+                    </header>
+                    <form class="create-event-form" data-formulario="nombre-usuario">
+                        <label class="create-event-field">
+                            <span>Nombre de usuario</span>
+                            <input name="nombre_usuario" type="text" autocomplete="username" placeholder="Ej. martina_rojas" minlength="3" maxlength="20" pattern="[a-z0-9_]{3,20}" required />
+                            <small>Entre 3 y 20 caracteres: letras minúsculas, números y guion bajo.</small>
+                        </label>
+                        <label class="create-event-field">
+                            <span>Nombre para mostrar</span>
+                            <input name="nombre_visible" type="text" autocomplete="name" placeholder="Ej. Martina Rojas" maxlength="40" required />
+                        </label>
+                        <p class="auth-message" data-mensaje role="status" aria-live="polite"></p>
+                        <div class="create-event-actions">
+                            <button class="create-event-cancel" type="button" popovertarget="username-popover" popovertargetaction="hide">Más tarde</button>
+                            <button class="create-event-submit" type="submit">Guardar</button>
+                        </div>
+                    </form>
                 </div>
             </section>
         </main>
         <footer class="site-footer">
             <div class="container footer-inner">
+                <section class="footer-social" aria-labelledby="footer-social-title">
+                    <p class="footer-social-eyebrow">SÍGUENOS Y ÚNETE A NUESTRA COMUNIDAD</p>
+                    <h2 id="footer-social-title">NUESTRAS REDES</h2>
+                    <a class="footer-social-link" href="https://discord.gg/m78gtqcug2" target="_blank" rel="noopener noreferrer" aria-label="Únete al servidor de Valhalla en Discord (se abre en una pestaña nueva)">
+                        <span class="footer-social-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <path fill="currentColor" d="M19.7 5.3a18.7 18.7 0 0 0-4.6-1.4l-.6 1.2a17.2 17.2 0 0 0-5 0l-.6-1.2a18.7 18.7 0 0 0-4.6 1.4C1.4 9.5.6 13.6 1 17.6a18.8 18.8 0 0 0 5.7 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.4 13.4 0 0 0 11 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a18.8 18.8 0 0 0 5.7-2.9c.5-4.6-.8-8.6-3.3-12.3ZM8.7 15.4c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/>
+                            </svg>
+                        </span>
+                        <span class="footer-social-name">Servidor Discord</span>
+                        <span class="footer-social-description">Únete a la comunidad</span>
+                    </a>
+                </section>
                 <a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><img src="assets/img/logo_valh.png" alt="Logo Valhalla"></span><span>valhalla</span></a>
                 <p>Un espacio para encontrarnos y recordar.</p>
                 <div class="footer-bottom">
-                    <span>© 2026 Valhalla Comunidad</span>
-                    <a href="#iniciar-sesion" id="iniciar-sesion">Iniciar sesión</a>
+                    <span>© 2026 Valhalla Comunidad</span> 
+                    <button class="footer-login" type="button" popovertarget="login-popover" data-sin-sesion>Iniciar sesión</button>
+                    <button class="footer-login" type="button" data-con-sesion data-accion="cerrar-sesion" hidden>Cerrar sesión</button>
                     <a href="#galeria">Volver arriba ↑</a>
                 </div>
             </div>
