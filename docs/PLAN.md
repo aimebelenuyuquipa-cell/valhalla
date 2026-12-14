@@ -1,32 +1,28 @@
 # Plan de desarrollo de Valhalla
 
-Este documento describe las funciones de Valhalla, la arquitectura con GitHub Pages y Supabase, el modelo de datos y el orden de trabajo. Es la guía para construir el sitio paso a paso con la ayuda de un agente de programación (GitHub Copilot) y la referencia de todas las decisiones tomadas.
+Este documento describe las funciones de Valhalla, la arquitectura con GitHub Pages y Supabase, el modelo de datos y el orden de trabajo. Es la guía del equipo de desarrollo para construir el sitio paso a paso y la referencia de todas las decisiones tomadas.
 
 Valhalla es el espacio digital de una comunidad que comparte capturas de un videojuego y organiza eventos. Cualquier persona puede ver el contenido; para publicar, comentar, dar "me gusta" o sumarse a un evento hay que iniciar sesión.
 
 ## Cómo trabajar con este plan
 
-El agente de programación (GitHub Copilot) hace el trabajo técnico: escribe el código, prepara la base de datos y resuelve los errores. La persona que lleva el proyecto no necesita saber programar. Su papel es decidir, probar que el sitio hace lo que tiene que hacer y entender en líneas generales qué construye el agente y por qué.
+El trabajo se reparte en dos planes que avanzan al mismo tiempo:
 
-Para empezar una sesión de trabajo con el agente, pídele que lea este archivo y dile en qué fase y en qué paso estás. Por ejemplo: "Lee `docs/PLAN.md`. Vamos a hacer el paso 2 de la Fase 1."
+- **Configuración de cuentas:** la dueña del proyecto crea y configura las cuentas de GitHub, Supabase, Discord y Gmail siguiendo el [plan de configuración](PLAN-CONFIGURACION.md). Al terminar, invita al equipo a su proyecto de Supabase y le pasa la URL y la clave pública.
+- **Desarrollo:** el equipo de desarrollo construye el sitio siguiendo este plan. Mientras la configuración no está lista, trabaja con un proyecto de Supabase propio (ver [Entornos](#entornos)).
 
-### Indicaciones para el agente
+### Indicaciones para quien implementa
 
-Estas indicaciones son para el agente que implementa el plan. La persona con la que trabajas no tiene formación técnica: no le pidas que revise ni apruebe código o SQL. Lo que sí necesita es saber qué estás haciendo y por qué, en palabras simples.
+Estas indicaciones valen para las personas del equipo y para cualquier agente de programación que trabaje con este plan:
 
-- **Cuenta qué vas a hacer y por qué.** Antes de cada paso, explica en dos o tres oraciones, sin jerga, qué vas a construir y para qué sirve en el sitio. Por ejemplo: "Voy a crear la lista donde se guardan los eventos y las reglas que deciden quién puede verlos. Así, un evento que todavía no aprobó un moderador no aparece para el resto de la comunidad."
-- **Traduce los términos técnicos.** Si tienes que nombrar algo técnico (una tabla, una política, un trigger, un bucket), di primero qué es con una comparación de la vida cotidiana. No des clases de programación ni muestres el código salvo que te lo pidan.
-- **Un paso a la vez.** Trabaja solo en el paso pedido. Al terminarlo, espera a que la persona confirme que lo probó y que funciona antes de seguir.
-- **Guía los pasos en los paneles.** Los pasos en Supabase, Discord, Google y GitHub los hace la persona, porque el agente no tiene acceso a esos paneles. Dale el recorrido exacto de menús, botón por botón, y explica en una oración para qué sirve cada cosa que cambia.
-- **Base de datos sin tecnicismos.** Escribe los scripts SQL en `supabase/migrations/`. Para ejecutarlos, indica a la persona que abra el **SQL Editor** de Supabase, pegue el contenido del archivo y haga clic en **Run**. Antes, explica en una oración qué cambia en el sitio con ese script, y después dile qué resultado tiene que ver.
-- **Código comentado.** Agrega comentarios en español que expliquen el porqué de las partes que no son obvias, para quien mantenga el proyecto en el futuro.
-- **Pruebas que cualquiera puede hacer.** Al final de cada paso, explica cómo comprobar que funciona desde el navegador, como lo haría un usuario del sitio: qué página abrir, qué hacer y qué tiene que pasar. Si algo falla, cuenta en palabras simples qué salió mal y cómo lo vas a resolver.
-- **Git a cargo del agente.** Haz los commits con mensajes descriptivos en español y avisa cuándo los subes. Explica qué es un pull request la primera vez que haga falta uno.
-- **Resumen al final.** Al cerrar cada paso, resume en dos o tres líneas qué cambió en el sitio. Al cerrar cada fase, cuenta qué puede hacer ahora un usuario que antes no podía.
-- **Respeta las decisiones del plan.** Si algo no está definido en este documento, pregunta en lugar de inventar, con opciones concretas y sus consecuencias para el sitio, no para el código. Si una decisión del plan parece un error, explica el motivo y deja que la persona decida.
-- **Sin herramientas nuevas sin preguntar.** El sitio usa HTML, CSS y JavaScript sin frameworks ni paso de compilación, más `supabase-js`. No agregues librerías, frameworks ni herramientas de build sin consultarlo antes.
-- **Secretos fuera del repositorio.** La clave `service_role` de Supabase, el Client Secret de Discord y la contraseña de aplicación de Gmail nunca se escriben en el código ni en el repositorio. Solo se cargan en los paneles de Supabase o de GitHub.
+- **Un paso a la vez.** Cada paso de una fase termina probado antes de empezar el siguiente.
+- **Respeta las decisiones del plan.** Si algo no está definido, se consulta con la dueña del proyecto en lugar de inventarlo. Si una decisión parece un error, se explica el motivo y se decide en conjunto.
+- **Sin herramientas nuevas sin consultar.** El sitio usa HTML, CSS y JavaScript sin frameworks ni paso de compilación, más `supabase-js`. No se agregan librerías, frameworks ni herramientas de build sin consultarlo antes.
+- **Secretos fuera del repositorio.** La clave `service_role` de Supabase, el Client Secret de Discord, la contraseña de aplicación de Gmail y la contraseña de la base de datos nunca se escriben en el código ni en el repositorio.
+- **No tocar la configuración de cuentas.** Los ajustes que hace la dueña del proyecto con el plan de configuración (proveedores de inicio de sesión, SMTP, URLs autorizadas, secretos de GitHub) no se cambian sin avisarle.
+- **Código comentado en español.** Los comentarios explican el porqué de las partes que no son obvias.
 - **Textos del sitio en español.** La interfaz usa español con tuteo ("Inicia sesión", "Elige una categoría"), igual que el contenido que ya existe.
+- **Commits descriptivos en español,** en la rama `agenteTest`.
 
 ## Funciones
 
@@ -67,6 +63,7 @@ El repositorio contiene la maqueta estática del sitio:
 - `index.html` tiene la portada, la galería con tres tarjetas de ejemplo, el muro con un evento de ejemplo y dos ventanas emergentes hechas con el atributo `popover` de HTML: **Subir nueva captura** y **Crea un evento**. Los formularios todavía no envían datos.
 - `css/styles.css` contiene Bootstrap y los estilos base de la plantilla original. `css/home.css` contiene los estilos propios de Valhalla.
 - `docs/bosquejos/` contiene los bocetos a mano del diseño.
+- `docs/PLAN-CONFIGURACION.md` es el plan con el que la dueña del proyecto configura las cuentas.
 - `.github/workflows/supabase-keepalive.yml` es el workflow que mantiene activo el proyecto de Supabase (ver [Mantener activo el proyecto](#mantener-activo-el-proyecto)).
 
 El contenido de ejemplo se reemplaza por datos de Supabase a medida que avanzan las fases. Para no perder el diseño, cada tarjeta de ejemplo se convierte en un elemento `<template>` que JavaScript copia y completa con los datos.
@@ -111,11 +108,24 @@ docs/
 
 Cada script de `supabase/migrations/` lleva un número al principio para indicar el orden, por ejemplo `0001_perfiles.sql` y `0002_eventos.sql`. Un script que ya se ejecutó en Supabase no se modifica: los cambios posteriores van en un script nuevo. Así se puede reconstruir la base de datos desde cero ejecutando los scripts en orden, y cada cambio queda registrado en el historial de Git.
 
-### Probar en tu computadora
+### Probar en la computadora
 
-Si abres `index.html` con doble clic, el sitio no se conecta con Supabase, porque el navegador bloquea esa conexión en archivos abiertos de esa forma. Para ver el sitio funcionando en tu computadora se usa la extensión **Live Server** de Visual Studio Code: con un clic en **Go Live** abre el sitio en `http://127.0.0.1:5500` y lo actualiza solo cada vez que el agente guarda un cambio. La primera vez, el agente explica cómo instalarla.
+Si se abre `index.html` con doble clic, el sitio no se conecta con Supabase, porque el navegador bloquea los módulos de JavaScript en archivos abiertos desde el disco (`file://`). Para probar el sitio se usa la extensión **Live Server** de Visual Studio Code, que lo sirve en `http://127.0.0.1:5500` y recarga la página con cada cambio. Esa dirección figura como URL de redirección autorizada en los dos proyectos de Supabase.
 
-Para que el inicio de sesión funcione también en tu computadora, esa dirección se agrega como URL de redirección permitida en Supabase (ver la [Fase 0](#fase-0-preparar-el-entorno)).
+### Entornos
+
+El sitio usa dos proyectos de Supabase:
+
+| Entorno | Proyecto | Dueño | Uso |
+|---|---|---|---|
+| Producción | `valhalla` | La dueña del proyecto | El sitio publicado en GitHub Pages |
+| Desarrollo | Un proyecto propio del equipo | El equipo de desarrollo | Las pruebas en Live Server |
+
+`js/config.js` elige el proyecto según la dirección de la página: si es `aimebelenuyuquipa-cell.github.io`, usa producción; en cualquier otra dirección, usa desarrollo. Así, el mismo código funciona en los dos entornos sin cambios.
+
+Las migraciones de `supabase/migrations/` se aplican primero en desarrollo. Al cerrar cada fase, antes de abrir el pull request hacia `main`, se aplican en producción en el mismo orden. Como los dos proyectos se construyen con los mismos scripts, quedan iguales.
+
+En el proyecto de desarrollo, el inicio de sesión con email usa el servicio de correo incluido en Supabase, que alcanza para las pruebas porque solo envía a los miembros del proyecto. Si el equipo necesita probar el inicio de sesión con Discord en desarrollo, crea una aplicación de Discord propia con la URL de redirección de ese proyecto.
 
 ## Límites del plan gratuito de Supabase
 
@@ -230,81 +240,56 @@ Antes de subir, `js/imagenes.js` dibuja cada imagen en un `canvas`, la reduce a 
 
 ## Correo para el inicio de sesión
 
-El inicio de sesión con email envía un enlace por correo. El servicio de correo incluido en Supabase envía como máximo 2 emails por hora y solo a los miembros del equipo del proyecto, así que no sirve para el sitio publicado. Por eso Supabase envía los correos a través del servidor SMTP de una cuenta de Gmail creada para el proyecto.
+El inicio de sesión con email envía un enlace por correo. El servicio de correo incluido en Supabase envía como máximo 2 emails por hora y solo a los miembros del proyecto, así que no sirve para el sitio publicado. En producción, Supabase envía los correos a través del servidor SMTP de una cuenta de Gmail creada para el proyecto. Google limita la cantidad de correos diarios de una cuenta personal; para una comunidad chica alcanza de sobra.
 
-Google limita la cantidad de correos diarios de una cuenta personal. Para una comunidad chica alcanza de sobra.
+La dueña del proyecto configura la cuenta de Gmail, la conexión SMTP y las plantillas de correo en español con el [paso 9 del plan de configuración](PLAN-CONFIGURACION.md#paso-9-crear-el-correo-del-proyecto-y-conectarlo-con-supabase). La contraseña de aplicación de Gmail queda solo en Supabase.
 
-Para conectar Gmail con Supabase, sigue estos pasos:
-
-1. Crea una cuenta de Gmail exclusiva para el proyecto, por ejemplo `valhalla.comunidad@gmail.com`. No uses una cuenta personal: Supabase va a enviar correos en su nombre.
-2. En esa cuenta, activa la **Verificación en dos pasos** desde **Cuenta de Google > Seguridad**. Las contraseñas de aplicación solo existen con la verificación en dos pasos activada.
-3. Crea una contraseña de aplicación llamada "Supabase" (ver [Iniciar sesión con contraseñas de aplicación](https://support.google.com/accounts/answer/185833)). Google muestra una contraseña de 16 letras una sola vez. Cópiala sin los espacios.
-4. En Supabase, abre **Authentication > Emails > SMTP Settings**, activa **Enable Custom SMTP** y completa los campos:
-
-   | Campo | Valor |
-   |---|---|
-   | Sender email | La dirección de Gmail del proyecto |
-   | Sender name | `Valhalla` |
-   | Host | `smtp.gmail.com` |
-   | Port number | `465` |
-   | Username | La dirección de Gmail del proyecto |
-   | Password | La contraseña de aplicación del paso 3 |
-
-5. En **Authentication > Emails > Templates**, traduce al español la plantilla **Magic Link**, que es el correo con el enlace para iniciar sesión.
-6. En **Authentication > Rate Limits**, revisa el límite de emails por hora. Con SMTP propio, el límite inicial es de 30 por hora.
-
-Para comprobar que funciona, inicia sesión con email desde el sitio y revisa que el correo llegue desde la cuenta del proyecto. Si no llega, revisa la carpeta de spam y los registros en **Logs > Auth** de Supabase.
-
-> **Nota:** La contraseña de aplicación permite enviar correo desde la cuenta del proyecto. Solo se guarda en Supabase. Si se filtra, bórrala desde la cuenta de Google y crea otra.
+Con SMTP propio, Supabase arranca con un límite de 30 emails por hora, que se ajusta en **Authentication > Rate Limits**.
 
 ## Mantener activo el proyecto
 
-El workflow `.github/workflows/supabase-keepalive.yml` corre todos los días y hace una consulta de lectura a la tabla `perfiles` con la clave pública. También se puede ejecutar a mano desde la pestaña **Actions** del repositorio.
+Si el proyecto de producción tiene muy poca actividad durante una semana, Supabase lo pausa. El workflow `.github/workflows/supabase-keepalive.yml` lo evita: corre todos los días y hace una consulta de lectura a la tabla `perfiles` con la clave pública. También se puede ejecutar a mano desde la pestaña **Actions** del repositorio, con el botón **Run workflow**.
 
-Para activarlo, sigue estos pasos después de crear la tabla `perfiles` en la [Fase 1](#fase-1-cuentas-y-perfiles):
+El workflow usa los secretos `SUPABASE_URL` y `SUPABASE_PUBLIC_KEY`, que la dueña del proyecto carga en el [paso 4 del plan de configuración](PLAN-CONFIGURACION.md#paso-4-guardar-los-datos-de-supabase-en-github). Según el estado del proyecto, el resultado es distinto:
 
-1. En GitHub, abre **Settings > Secrets and variables > Actions** del repositorio.
-2. Crea el secreto `SUPABASE_URL` con la URL del proyecto, por ejemplo `https://PROYECTO.supabase.co`.
-3. Crea el secreto `SUPABASE_PUBLIC_KEY` con la clave pública, la misma de `js/config.js`.
-4. En **Actions**, abre **Mantener activo Supabase** y haz clic en **Run workflow**. La ejecución termina con el mensaje "Supabase respondió correctamente."
-
-Reemplaza `PROYECTO` por el identificador del proyecto de Supabase.
-
-Mientras los secretos no existen, el workflow termina sin error y muestra un aviso.
+| Situación | Resultado |
+|---|---|
+| Los secretos no existen | Termina sin error y muestra un aviso. |
+| La tabla `perfiles` todavía no existe en producción | Termina sin error y muestra un aviso. |
+| La tabla existe | Termina con el mensaje "Supabase respondió correctamente." |
+| Supabase no responde o rechaza la clave | Falla, y GitHub avisa por email a la dueña del repositorio. |
 
 > **Nota:** GitHub ejecuta los workflows programados solo desde la rama por defecto (`main`), así que el workflow empieza a correr cuando el archivo llega a `main`. Además, en un repositorio público, GitHub desactiva los workflows programados si el repositorio pasa 60 días sin actividad. Antes de un período largo sin trabajar en el proyecto, revisa en **Actions** que el workflow siga activo, y vuelve a activarlo si GitHub lo desactivó.
 
 ## Fases de trabajo
 
-Cada fase termina con algo que funciona. El trabajo se hace en la rama `agenteTest` y se prueba en tu computadora con Live Server. Al terminar cada fase, se abre un pull request de `agenteTest` hacia `main`; al aprobarlo, GitHub Pages publica los cambios.
+Cada fase termina con algo que funciona. El trabajo se hace en la rama `agenteTest` y se prueba con Live Server contra el proyecto de desarrollo. Al terminar cada fase, se aplican las migraciones nuevas en producción y se abre un pull request de `agenteTest` hacia `main`; al aprobarlo, GitHub Pages publica los cambios.
 
-En cada fase, los pasos que se hacen en los paneles de Supabase, Discord, Google o GitHub los hace la persona, con la guía del agente. El resto (código, scripts de base de datos y commits) lo hace el agente.
-
-Para probar los permisos hacen falta al menos dos cuentas: una con rol `usuario` y otra con rol `moderador`. Con Gmail puedes crear direcciones de prueba que llegan a la misma casilla agregando `+` y una palabra antes de la arroba, por ejemplo `valhalla.comunidad+prueba1@gmail.com`.
+Para probar los permisos hacen falta al menos dos cuentas: una con rol `usuario` y otra con rol `moderador`. Con Gmail se pueden crear direcciones de prueba que llegan a la misma casilla agregando `+` y una palabra antes de la arroba, por ejemplo `nombre+prueba1@gmail.com`.
 
 ### Fase 0: preparar el entorno
 
-1. Crear el proyecto en Supabase. Elegir la región más cercana a la comunidad y guardar la contraseña de la base de datos en un lugar seguro.
-2. Activar GitHub Pages desde la rama `main`, carpeta raíz (**Settings > Pages**). La URL del sitio es `https://aimebelenuyuquipa-cell.github.io/valhalla/`.
-3. En Supabase, en **Authentication > URL Configuration**, cargar la URL del sitio como **Site URL**. En **Redirect URLs**, agregar `https://aimebelenuyuquipa-cell.github.io/valhalla/**` y `http://127.0.0.1:5500/**`. Los dos asteriscos permiten volver a cualquier página del sitio, por ejemplo a `perfil.html`.
-4. Crear una aplicación en el Discord Developer Portal. En **OAuth2 > Redirects**, agregar `https://PROYECTO.supabase.co/auth/v1/callback`. Después, en Supabase, activar el proveedor Discord en **Authentication > Sign In / Providers** con el Client ID y el Client Secret de la aplicación.
-5. Conectar Gmail con Supabase (ver [Correo para el inicio de sesión](#correo-para-el-inicio-de-sesión)).
-6. Crear `js/config.js` con la URL y la clave pública, `js/supabase.js` con el cliente compartido, y la carpeta `supabase/migrations/`.
+Esta fase no depende del plan de configuración: solo usa el proyecto de desarrollo.
 
-Reemplaza `PROYECTO` por el identificador del proyecto de Supabase, que aparece en la URL del proyecto.
+1. Crear el proyecto de Supabase de desarrollo en la cuenta del equipo, en la región South America (São Paulo).
+2. En ese proyecto, en **Authentication > URL Configuration**, cargar `http://127.0.0.1:5500/` como **Site URL** y agregar `http://127.0.0.1:5500/**` en **Redirect URLs**.
+3. Crear `js/config.js` con la URL y la clave pública de los dos entornos, y la lógica que elige el entorno según la dirección de la página (ver [Entornos](#entornos)). Mientras falten los datos de producción, dejar marcadores `PRODUCCION_URL` y `PRODUCCION_CLAVE_PUBLICA`.
+4. Crear `js/supabase.js` con el cliente compartido y la carpeta `supabase/migrations/`.
 
-**Listo cuando:** el sitio abre con Live Server y el agente confirma que se conecta con Supabase. Para comprobarlo, el agente indica cómo abrir la consola del navegador (`F12`) y qué mensaje buscar.
+**Listo cuando:** el sitio abre con Live Server y la consola del navegador muestra que el cliente de Supabase se conecta con el proyecto de desarrollo.
+
+Cuando la dueña del proyecto termina el plan de configuración, se reemplazan los marcadores de `js/config.js` por la URL y la clave pública de producción que ella envía.
 
 ### Fase 1: cuentas y perfiles
 
 1. Crear la tabla `perfiles`, el tipo `rol`, las funciones `crear_perfil()`, `es_moderador()` y `proteger_perfil()`, y las políticas de `perfiles`.
-2. Cargar los secretos del workflow que mantiene activo el proyecto (ver [Mantener activo el proyecto](#mantener-activo-el-proyecto)).
+2. Incluir en la misma migración la creación de perfiles para los usuarios que ya existen en `auth.users`. En producción hay al menos uno: el usuario de Discord que la dueña del proyecto crea al probar el inicio de sesión en el [paso 6 del plan de configuración](PLAN-CONFIGURACION.md#paso-6-conectar-discord).
 3. Reemplazar los enlaces **Iniciar sesión** por una ventana con dos opciones: **Continuar con Discord** y **Recibir un enlace por email**. El inicio de sesión vuelve a la misma página desde la que se pidió, así funciona igual en Live Server y en GitHub Pages.
 4. Mostrar el avatar (o la inicial) y el nombre en la barra de navegación cuando hay sesión, con la opción de cerrarla.
 5. Pedir el nombre de usuario a las cuentas de email en su primer inicio de sesión.
-6. Asignar el rol `admin` a la cuenta principal desde el **Table Editor** de Supabase, y el rol `moderador` a una cuenta de prueba.
+6. Asignar roles desde el **Table Editor** de Supabase. En desarrollo: `admin` a una cuenta del equipo y `moderador` a una cuenta de prueba. En producción: `admin` a la cuenta de la dueña del proyecto.
 
-**Listo cuando:** una cuenta de Discord y una de email pueden entrar y salir, cada una tiene su fila en `perfiles`, un usuario común no puede cambiarse el rol, y el workflow **Mantener activo Supabase** termina con éxito.
+**Listo cuando:** una cuenta de Discord y una de email pueden entrar y salir, cada una tiene su fila en `perfiles` y un usuario común no puede cambiarse el rol. Después de aplicar la migración en producción y pasar los cambios a `main`, el workflow **Mantener activo Supabase** termina con el mensaje "Supabase respondió correctamente."
 
 ### Fase 2: eventos y moderación de eventos
 
@@ -344,7 +329,7 @@ Reemplaza `PROYECTO` por el identificador del proyecto de Supabase, que aparece 
 ### Fase 5: portada y cierre
 
 1. Mostrar en la portada los contadores de eventos y capturas aprobados.
-2. Revisar la seguridad. El agente prepara un script para el **SQL Editor** que simula tres tipos de visitante (sin sesión, usuario común y moderador) e intenta leer publicaciones pendientes ajenas, aprobar el propio contenido, cambiarse el rol y borrar contenido ajeno. El script termina mostrando una tabla con cada intento y si quedó bloqueado. Todos los intentos tienen que quedar bloqueados, salvo los que corresponden al moderador.
+2. Revisar la seguridad. Preparar un script para el **SQL Editor** que simula tres tipos de visitante (sin sesión, usuario común y moderador) e intenta leer publicaciones pendientes ajenas, aprobar el propio contenido, cambiarse el rol y borrar contenido ajeno. El script termina mostrando una tabla con cada intento y si quedó bloqueado. Todos los intentos tienen que quedar bloqueados, salvo los que corresponden al moderador.
 3. Revisar la accesibilidad: textos alternativos en las imágenes, uso de las ventanas con el teclado y contraste de los colores.
 4. Actualizar el `README.md` con una descripción del proyecto, la URL del sitio y cómo probarlo en una computadora.
 
@@ -352,7 +337,7 @@ Reemplaza `PROYECTO` por el identificador del proyecto de Supabase, que aparece 
 
 ## Conceptos clave
 
-Estos enlaces llevan a la documentación oficial de cada tema. Son la referencia del agente y de quien quiera profundizar en cómo funciona el sitio:
+Estos enlaces llevan a la documentación oficial de cada tema:
 
 - [Row Level Security (RLS)](https://supabase.com/docs/guides/database/postgres/row-level-security): reglas que deciden qué filas puede leer o modificar cada usuario.
 - [Inicio de sesión con Discord](https://supabase.com/docs/guides/auth/social-login/auth-discord): cómo conectar una aplicación de Discord con Supabase Auth (OAuth).

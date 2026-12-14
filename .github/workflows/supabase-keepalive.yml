@@ -26,8 +26,22 @@ jobs:
             echo "::notice::Faltan los secretos SUPABASE_URL o SUPABASE_PUBLIC_KEY. No se consulta la base de datos."
             exit 0
           fi
-          curl --fail --silent --show-error --retry 3 --retry-delay 10 \
+          respuesta="$RUNNER_TEMP/respuesta.json"
+          codigo=$(curl --silent --show-error --retry 3 --retry-delay 10 \
             --header "apikey: $SUPABASE_PUBLIC_KEY" \
-            --output /dev/null \
-            "$SUPABASE_URL/rest/v1/perfiles?select=id&limit=1"
-          echo "Supabase respondió correctamente."
+            --output "$respuesta" --write-out "%{http_code}" \
+            "${SUPABASE_URL%/}/rest/v1/perfiles?select=id&limit=1")
+          case "$codigo" in
+            200)
+              echo "Supabase respondió correctamente."
+              ;;
+            404)
+              # La tabla perfiles se crea en la Fase 1 del plan de desarrollo.
+              echo "::notice::La tabla perfiles todavía no existe en el proyecto. No hay nada que consultar."
+              ;;
+            *)
+              echo "::error::Supabase respondió con el código HTTP $codigo."
+              cat "$respuesta"
+              exit 1
+              ;;
+          esac
