@@ -1716,3 +1716,171 @@ body {
         padding: 13px 16px 16px;
     }
 }
+
+/* Cuenta y sesión ---------------------------------------------------------------------- */
+
+/* Los botones de inicio de sesión se ven igual que los enlaces a los que reemplazan. */
+button.login-link,
+.footer-login,
+.session-logout {
+    font-family: inherit;
+    line-height: inherit;
+    cursor: pointer;
+}
+
+button.login-link {
+    background: transparent;
+}
+
+.footer-login {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #ffffff;
+    font-size: inherit;
+}
+
+.footer-login:hover {
+    text-decoration: underline;
+}
+
+.session-menu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.session-avatar {
+    display: inline-grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: #0c3f51;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.session-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.session-name {
+    max-width: 160px;
+    overflow: hidden;
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.session-logout {
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 3px;
+    background: transparent;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: background-color 160ms ease;
+}
+
+.session-logout:hover {
+    border-color: #0c3f51;
+    background: #0c3f51;
+}
+
+.auth-popover {
+    width: min(460px, calc(100% - 32px));
+}
+
+.auth-discord {
+    min-height: 46px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 3px;
+    background: #5865f2;
+    color: #ffffff;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-discord:hover {
+    background: #4752c4;
+}
+
+.auth-discord:disabled,
+.create-event-submit:disabled,
+.session-logout:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.auth-separator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: #91aeb5;
+    font-size: 0.75rem;
+}
+
+.auth-separator::before,
+.auth-separator::after {
+    height: 1px;
+    flex: 1;
+    background: #315765;
+    content: "";
+}
+
+.auth-popover small {
+    color: #91aeb5;
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.auth-message {
+    margin: 0;
+    color: #a7c0c6;
+    font-size: 0.82rem;
+}
+
+.auth-message:empty {
+    display: none;
+}
+
+.auth-message[data-tipo="error"] {
+    color: #ffb4b4;
+}
+
+.auth-message[data-tipo="ok"] {
+    color: #9fe3c0;
+}
+
+.auth-discord:focus-visible,
+.session-logout:focus-visible,
+.footer-login:focus-visible,
+button.login-link:focus-visible {
+    outline: 3px solid rgba(121, 183, 197, 0.45);
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .session-name {
+        display: none;
+    }
+
+    .session-logout {
+        padding: 7px 9px;
+        font-size: 0.7rem;
+    }
+}

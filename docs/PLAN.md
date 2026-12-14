@@ -161,6 +161,7 @@ Todas las tablas usan `uuid` como clave primaria, salvo las tablas de relación,
 |---|---|
 | `id` | Referencia a `auth.users.id` |
 | `nombre_usuario` | Único. Entre 3 y 20 caracteres: letras minúsculas, números y guion bajo. Se usa en la URL del perfil y no se cambia después de elegirlo. |
+| `nombre_usuario_elegido` | `true` cuando el nombre de usuario ya es definitivo: desde el registro en las cuentas de Discord, y desde que la persona lo elige en las de email. |
 | `nombre_visible` | Nombre que se muestra en las tarjetas. Hasta 40 caracteres. |
 | `avatar_url` | Avatar de Discord. Vacío en las cuentas de email. |
 | `rol` | `usuario` por defecto. Solo un admin lo cambia, desde el **Table Editor** de Supabase. |
@@ -203,9 +204,11 @@ Todas las tablas usan `uuid` como clave primaria, salvo las tablas de relación,
 
 | Nombre | Propósito |
 |---|---|
-| `crear_perfil()` | Trigger sobre `auth.users`. Crea el perfil al registrarse. En las cuentas de Discord toma el nombre y el avatar de los datos que entrega Discord (`raw_user_meta_data`). Si el nombre de usuario ya existe, le agrega un número al final. Las cuentas de email reciben un nombre de usuario provisorio y lo eligen la primera vez que inician sesión. |
-| `es_moderador()` | Devuelve `true` si el usuario actual tiene rol `moderador` o `admin`. Se declara `security definer` y con `set search_path = ''` para poder usarla dentro de las políticas de `perfiles` sin que la consulta se llame a sí misma. |
-| `proteger_perfil()` | Trigger en `perfiles`. Rechaza el cambio de `rol` si quien edita no es admin, y el cambio de `nombre_usuario` una vez elegido. |
+| `crear_perfil()` | Trigger sobre `auth.users`. Crea el perfil al registrarse llamando a `crear_perfil_de()`. |
+| `crear_perfil_de(usuario)` | Crea el perfil de una cuenta. En las cuentas de Discord toma el nombre y el avatar de los datos que entrega Discord (`raw_user_meta_data`). Las cuentas de email reciben un nombre de usuario provisorio (`usuario_` y ocho caracteres del `id`) y el nombre visible "Nuevo miembro", y eligen los suyos la primera vez que inician sesión. La migración también la usa para crear los perfiles de las cuentas que ya existían. |
+| `generar_nombre_usuario(base)` | Convierte un texto en un nombre de usuario válido y, si ya existe, le agrega un número al final. |
+| `private.es_moderador()` | Devuelve `true` si el usuario actual tiene rol `moderador` o `admin`. Se declara `security definer` y con `set search_path = ''` para poder usarla dentro de las políticas de `perfiles` sin que la consulta se llame a sí misma. Está en el esquema `private`, que la API no publica, para que no se pueda llamar desde internet. |
+| `proteger_perfil()` | Trigger en `perfiles`. Rechaza el cambio de `nombre_usuario` una vez elegido, marca `nombre_usuario_elegido` cuando se elige y actualiza `updated_at`. Los cambios desde el panel de Supabase no pasan por estas reglas, para que un admin pueda asignar roles y corregir datos. |
 | `proteger_estado()` | Trigger en `eventos` y `capturas`. Si quien crea o edita no es moderador, fuerza `estado = 'pendiente'` y borra los datos de revisión. Así nadie aprueba su propio contenido, y una publicación editada vuelve a revisión. |
 | `evento_activo(evento)` | Devuelve `true` si todavía no pasó la medianoche del día del evento, en la zona horaria `America/Argentina/Buenos_Aires`. La usan las políticas de inscripciones y comentarios, y la consulta del muro. |
 
@@ -213,9 +216,11 @@ Todas las tablas usan `uuid` como clave primaria, salvo las tablas de relación,
 
 RLS está activado en todas las tablas. Sin RLS, cualquiera que tenga la clave pública puede leer y modificar la tabla completa.
 
+Además de las políticas, los permisos de columna limitan qué se puede modificar desde el sitio. Por ejemplo, en `perfiles` el rol `authenticated` solo tiene permiso de `update` sobre `nombre_usuario` y `nombre_visible`, así que nadie puede cambiarse el rol ni el avatar aunque la política le permita editar su fila.
+
 | Tabla | Leer | Crear | Modificar | Borrar |
 |---|---|---|---|---|
-| `perfiles` | Todos | Solo el trigger | El propio usuario, sin cambiar `rol` ni un `nombre_usuario` ya elegido | Nadie |
+| `perfiles` | Todos | Solo el trigger | El propio usuario, solo `nombre_usuario` (si todavía no lo eligió) y `nombre_visible` | Nadie |
 | `eventos` | Aprobados: todos. Pendientes y rechazados: el autor y los moderadores. | Usuario con sesión, como autor, con fecha futura | El autor y los moderadores | El autor y los moderadores |
 | `inscripciones` | Todos | El propio usuario, en eventos aprobados y activos | — | El propio usuario |
 | `comentarios` | Todos, en eventos aprobados | Usuario con sesión, como autor, en eventos aprobados y activos | Nadie | Moderadores |
@@ -282,7 +287,7 @@ Cuando la dueña del proyecto termina el plan de configuración, se reemplazan l
 
 ### Fase 1: cuentas y perfiles
 
-1. Crear la tabla `perfiles`, el tipo `rol`, las funciones `crear_perfil()`, `es_moderador()` y `proteger_perfil()`, y las políticas de `perfiles`.
+1. Crear la tabla `perfiles`, el tipo `rol`, las funciones `crear_perfil()`, `private.es_moderador()` y `proteger_perfil()`, y los permisos de columna y las políticas de `perfiles`.
 2. Incluir en la misma migración la creación de perfiles para los usuarios que ya existen en `auth.users`. En producción hay al menos uno: el usuario de Discord que la dueña del proyecto crea al probar el inicio de sesión en el [paso 6 del plan de configuración](PLAN-CONFIGURACION.md#paso-6-conectar-discord).
 3. Reemplazar los enlaces **Iniciar sesión** por una ventana con dos opciones: **Continuar con Discord** y **Recibir un enlace por email**. El inicio de sesión vuelve a la misma página desde la que se pidió, así funciona igual en Live Server y en GitHub Pages.
 4. Mostrar el avatar (o la inicial) y el nombre en la barra de navegación cuando hay sesión, con la opción de cerrarla.
