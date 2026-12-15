@@ -22,7 +22,7 @@ Estas indicaciones valen para las personas del equipo y para cualquier agente de
 - **No tocar la configuración de cuentas.** Los ajustes que hace la dueña del proyecto con el plan de configuración (proveedores de inicio de sesión, SMTP, URLs autorizadas, secretos de GitHub) no se cambian sin avisarle.
 - **Código comentado en español.** Los comentarios explican el porqué de las partes que no son obvias.
 - **Textos del sitio en español.** La interfaz usa español con tuteo ("Inicia sesión", "Elige una categoría"), igual que el contenido que ya existe.
-- **Commits descriptivos en español,** en la rama `agenteTest`.
+- **Commits descriptivos en español,** directamente en la rama `main`.
 
 ## Funciones
 
@@ -98,6 +98,7 @@ js/
   galeria.js          Listado, filtro, detalle, subida y "me gusta" de capturas
   eventos.js          Muro, historial, inscripción y comentarios
   imagenes.js         Compresión de imágenes antes de subirlas
+  formato.js          Fechas en hora de Buenos Aires, tiempo relativo e iniciales
   perfil.js
   moderacion.js
 supabase/
@@ -204,7 +205,7 @@ Todas las tablas usan `uuid` como clave primaria, salvo las tablas de relación,
 | `private.es_moderador()` | Devuelve `true` si el usuario actual tiene rol `moderador` o `admin`. Se declara `security definer` y con `set search_path = ''` para poder usarla dentro de las políticas de `perfiles` sin que la consulta se llame a sí misma. Está en el esquema `private`, que la API no publica, para que no se pueda llamar desde internet. |
 | `proteger_perfil()` | Trigger en `perfiles`. Rechaza el cambio de `nombre_usuario` una vez elegido, marca `nombre_usuario_elegido` cuando se elige y actualiza `updated_at`. Los cambios desde el panel de Supabase no pasan por estas reglas, para que un admin pueda asignar roles y corregir datos. |
 | `proteger_estado()` | Trigger en `eventos` y `capturas`. Si quien crea o edita no es moderador, fuerza `estado = 'pendiente'` y borra los datos de revisión. Así nadie aprueba su propio contenido, y una publicación editada vuelve a revisión. |
-| `evento_activo(evento)` | Devuelve `true` si todavía no pasó la medianoche del día del evento, en la zona horaria `America/Argentina/Buenos_Aires`. La usan las políticas de inscripciones y comentarios, y la consulta del muro. |
+| `evento_activo(evento)` | Devuelve `true` si todavía no pasó la medianoche del día del evento, en la zona horaria `America/Argentina/Buenos_Aires`. La usan las políticas de inscripciones y comentarios. Como recibe una fila de `eventos` y está en el esquema `public`, el sitio la pide como si fuera una columna más (`select=*,evento_activo`) y la usa para separar el muro del historial. |
 
 ## Reglas de acceso (RLS)
 
@@ -231,9 +232,13 @@ Las imágenes se guardan en dos buckets públicos de Supabase Storage:
 | `capturas` | `USUARIO_ID/CAPTURA_ID/ORDEN.webp` |
 | `portadas` | `USUARIO_ID/EVENTO_ID.webp` |
 
+Los buckets aceptan archivos de hasta 1 MB en formato WEBP o JPEG. El límite lo aplica Supabase, así que vale aunque alguien saltee el formulario.
+
 Las políticas de Storage permiten subir y borrar archivos solo dentro de la carpeta que coincide con el `id` del usuario. Los moderadores pueden borrar cualquier archivo.
 
-Antes de subir, `js/imagenes.js` dibuja cada imagen en un `canvas`, la reduce a un máximo de 1920 px de ancho y la exporta como WEBP con calidad 0.8. Una captura de pantalla queda en unos 200 a 400 KB, lo que permite guardar varios miles de imágenes dentro de 1 GB. Si una imagen comprimida sigue pesando más de 1 MB, el formulario la rechaza con un mensaje.
+Al crear un evento, el navegador genera el `id` del evento con `crypto.randomUUID()`, sube la portada con ese `id` en la ruta y después guarda el evento ya con su `portada_path`. Si el evento no se puede guardar, borra la portada que subió.
+
+Antes de subir, `js/imagenes.js` dibuja cada imagen en un `canvas`, la reduce a un máximo de 1920 px de ancho y la exporta como WEBP con calidad 0.8. Si el navegador no sabe generar WEBP, la exporta como JPEG y la ruta termina en `.jpg`. Una captura de pantalla queda en unos 200 a 400 KB, lo que permite guardar varios miles de imágenes dentro de 1 GB. Si una imagen comprimida sigue pesando más de 1 MB, el formulario la rechaza con un mensaje.
 
 > **Nota:** Como los buckets son públicos, la imagen de una captura pendiente es accesible para quien conozca su URL. La ruta incluye identificadores aleatorios y el sitio no la muestra hasta que se aprueba, así que el riesgo es bajo.
 
@@ -262,7 +267,7 @@ El workflow usa los secretos `SUPABASE_URL` y `SUPABASE_PUBLIC_KEY`, que la due�
 
 ## Fases de trabajo
 
-Cada fase termina con algo que funciona. El trabajo se hace en la rama `agenteTest` y se prueba con Live Server. Al terminar cada fase, los cambios pasan de `agenteTest` a `main` y GitHub Pages los publica.
+Cada fase termina con algo que funciona. El trabajo se hace directamente en la rama `main` y se prueba con Live Server antes de subirlo. Cada vez que se sube a `main`, GitHub Pages publica los cambios, así que solo se sube lo que ya funciona.
 
 Para probar los permisos hacen falta al menos dos cuentas: una con rol `usuario` y otra con rol `moderador`. Con Gmail se pueden crear direcciones de prueba que llegan a la misma casilla agregando `+` y una palabra antes de la arroba, por ejemplo `nombre+prueba1@gmail.com`.
 

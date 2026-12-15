@@ -1,14 +1,32 @@
 // Inicio y cierre de sesión, perfil de la cuenta actual y estado de la sesión en la página.
-// Otros módulos pueden leer la sesión con sesionActual() o escuchar el evento
-// "valhalla:sesion", que se emite cada vez que la sesión cambia.
+// Otros módulos pueden leer la sesión con sesionActual(), esperar la primera carga con
+// sesionLista o escuchar el evento "valhalla:sesion", que se emite cada vez que la sesión
+// cambia. Las ventanas de inicio de sesión y de nombre de usuario son opcionales: una
+// página que no las tiene solo muestra la sesión en la barra.
 import { supabase } from './supabase.js';
 
 const CAMPOS_PERFIL = 'id, nombre_usuario, nombre_usuario_elegido, nombre_visible, avatar_url, rol';
 
 const estado = { usuario: null, perfil: null };
 
+let avisarSesionLista;
+export const sesionLista = new Promise((resolver) => {
+    avisarSesionLista = resolver;
+});
+
 export function sesionActual() {
     return estado;
+}
+
+// Solo sirve para mostrar u ocultar opciones. Lo que impide que alguien modere sin
+// permiso son las políticas de la base de datos.
+export function esModerador() {
+    return ['moderador', 'admin'].includes(estado.perfil?.rol);
+}
+
+// Abre la ventana de inicio de sesión, por ejemplo cuando alguien sin sesión toca "Me sumo".
+export function pedirInicioDeSesion() {
+    document.getElementById('login-popover')?.showPopover();
 }
 
 // Después de iniciar sesión, Supabase devuelve a la misma página, sin anclas ni parámetros.
@@ -63,6 +81,9 @@ function mostrarSesion() {
     for (const elemento of document.querySelectorAll('[data-con-sesion]')) {
         elemento.hidden = !conSesion;
     }
+    for (const elemento of document.querySelectorAll('[data-solo-moderador]')) {
+        elemento.hidden = !esModerador();
+    }
 
     const nombre = estado.perfil?.nombre_visible ?? 'Mi cuenta';
     for (const menu of document.querySelectorAll('[data-menu-sesion]')) {
@@ -93,6 +114,7 @@ async function actualizarSesion(sesion) {
     estado.usuario = usuario;
     estado.perfil = await cargarPerfil(usuario);
     mostrarSesion();
+    avisarSesionLista(estado);
 
     if (estado.perfil && !estado.perfil.nombre_usuario_elegido) {
         pedirNombreUsuario();
@@ -102,10 +124,10 @@ async function actualizarSesion(sesion) {
 // Inicio de sesión ----------------------------------------------------------------------
 
 const ventanaLogin = document.getElementById('login-popover');
-const mensajeLogin = ventanaLogin.querySelector('[data-mensaje]');
-const formularioEmail = ventanaLogin.querySelector('[data-formulario="email"]');
+const mensajeLogin = ventanaLogin?.querySelector('[data-mensaje]');
+const formularioEmail = ventanaLogin?.querySelector('[data-formulario="email"]');
 
-ventanaLogin.querySelector('[data-accion="discord"]').addEventListener('click', async (evento) => {
+ventanaLogin?.querySelector('[data-accion="discord"]').addEventListener('click', async (evento) => {
     const boton = evento.currentTarget;
     boton.disabled = true;
     mostrarMensaje(mensajeLogin, 'Abriendo Discord…', 'info');
@@ -121,7 +143,7 @@ ventanaLogin.querySelector('[data-accion="discord"]').addEventListener('click', 
     }
 });
 
-formularioEmail.addEventListener('submit', async (evento) => {
+formularioEmail?.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const boton = formularioEmail.querySelector('[type="submit"]');
     const email = formularioEmail.elements.email.value.trim();
@@ -157,8 +179,10 @@ function revisarErrorDeRetorno() {
     }
     console.error('Error al volver del inicio de sesión:', descripcion);
     window.history.replaceState(null, '', urlDeRetorno());
-    ventanaLogin.showPopover();
-    mostrarMensaje(mensajeLogin, 'No se pudo iniciar sesión. Intenta de nuevo.', 'error');
+    if (ventanaLogin) {
+        ventanaLogin.showPopover();
+        mostrarMensaje(mensajeLogin, 'No se pudo iniciar sesión. Intenta de nuevo.', 'error');
+    }
 }
 
 // Cierre de sesión ----------------------------------------------------------------------
@@ -177,22 +201,22 @@ for (const boton of document.querySelectorAll('[data-accion="cerrar-sesion"]')) 
 // Nombre de usuario de las cuentas de email ---------------------------------------------
 
 const ventanaNombre = document.getElementById('username-popover');
-const mensajeNombre = ventanaNombre.querySelector('[data-mensaje]');
-const formularioNombre = ventanaNombre.querySelector('[data-formulario="nombre-usuario"]');
+const mensajeNombre = ventanaNombre?.querySelector('[data-mensaje]');
+const formularioNombre = ventanaNombre?.querySelector('[data-formulario="nombre-usuario"]');
 
 function pedirNombreUsuario() {
-    if (!ventanaNombre.matches(':popover-open')) {
+    if (ventanaNombre && !ventanaNombre.matches(':popover-open')) {
         mostrarMensaje(mensajeNombre, '', 'info');
         ventanaNombre.showPopover();
     }
 }
 
 // El nombre de usuario solo admite minúsculas: se convierte mientras se escribe.
-formularioNombre.elements.nombre_usuario.addEventListener('input', (evento) => {
+formularioNombre?.elements.nombre_usuario.addEventListener('input', (evento) => {
     evento.target.value = evento.target.value.toLowerCase();
 });
 
-formularioNombre.addEventListener('submit', async (evento) => {
+formularioNombre?.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const boton = formularioNombre.querySelector('[type="submit"]');
     const nombreUsuario = formularioNombre.elements.nombre_usuario.value.trim().toLowerCase();

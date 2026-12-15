@@ -9,6 +9,7 @@
         <link href="css/styles.css" rel="stylesheet" />
         <link href="css/home.css" rel="stylesheet" />
         <script type="module" src="js/auth.js"></script>
+        <script type="module" src="js/eventos.js"></script>
     </head>
     <body>
         <nav class="navbar valhalla-nav" aria-label="Navegación principal">
@@ -22,6 +23,7 @@
                 <div class="nav-links">
                     <a class="nav-link" href="#galeria">Galería</a>
                     <a class="nav-link" href="#eventos">Eventos</a>
+                    <a class="nav-link" href="moderacion.html" data-solo-moderador hidden>Moderación</a>
                     <button class="login-link" type="button" popovertarget="login-popover" data-sin-sesion>Iniciar sesión <span aria-hidden="true">↗</span></button>
                     <div class="session-menu" data-con-sesion data-menu-sesion hidden>
                         <span class="session-avatar" aria-hidden="true">
@@ -177,68 +179,102 @@
                             <h2 id="events-title">Eventos activos</h2>
                             <p class="events-intro">Encuentra un plan, súmate y conversa con la comunidad.</p>
                         </div>
-                        <button class="btn create-event-button" type="button" popovertarget="create-event-popover">
+                        <button class="btn create-event-button" type="button" popovertarget="create-event-popover" data-con-sesion hidden>
+                            <span aria-hidden="true">＋</span> Crear evento
+                        </button>
+                        <button class="btn create-event-button" type="button" popovertarget="login-popover" data-sin-sesion>
                             <span aria-hidden="true">＋</span> Crear evento
                         </button>
                     </div>
 
-                    <div class="event-feed">
-                        <article class="discussion-card">
-                            <header class="discussion-header">
-                                <div class="discussion-author">
-                                    <span class="author-avatar discussion-avatar">M</span>
-                                    <div>
-                                        <p class="discussion-author-name">Martina Rojas</p>
-                                        <p class="discussion-author-meta">Organizadora <span aria-hidden="true">·</span> hace 2 horas</p>
-                                    </div>
-                                </div>
-                            </header>
-
-                            <div class="discussion-content">
-                                <p class="discussion-date"><span aria-hidden="true">◷</span> Sábado 12 de diciembre <span aria-hidden="true">·</span> 18:30</p>
-                                <h3>Noche de juegos y buena compañía</h3>
-                                <p>Nos juntamos para compartir juegos de mesa, algo rico y una noche sin apuro. Puedes venir con amigos o sumarte por tu cuenta: ¡acá siempre hay lugar para alguien más!</p>
-                                <div class="discussion-details">
-                                    <span><span aria-hidden="true">⌖</span> Centro cultural Valhalla</span>
-                                    <span><span aria-hidden="true">♧</span> 8 personas inscritas</span>
-                                </div>
-                            </div>
-
-                            <details class="comments" open>
-                                <summary>
-                                    <span>Conversación</span>
-                                    <span class="comments-count">2 comentarios <span aria-hidden="true">⌄</span></span>
-                                </summary>
-                                <div class="comments-content">
-                                    <div class="comment">
-                                        <span class="author-avatar avatar-pink" aria-hidden="true">L</span>
-                                        <p><strong>Lucía</strong> ¡Me sumo! Llevo un juego de cartas que está buenísimo.</p>
-                                    </div>
-                                    <div class="comment">
-                                        <span class="author-avatar avatar-green" aria-hidden="true">S</span>
-                                        <p><strong>Santi</strong> ¿Hace falta llevar algo o puedo ir con las manos vacías?</p>
-                                    </div>
-                                    <div class="comment-prompt">
-                                        <p>¿Tienes algo para compartir?</p>
-                                        <button class="btn comment-login-button" type="button" popovertarget="login-popover" data-sin-sesion>Inicia sesión para comentar <span aria-hidden="true">→</span></button>
-                                    </div>
-                                </div>
-                            </details>
-                        </article>
+                    <div class="event-feed" data-muro aria-live="polite">
+                        <p class="feed-message" data-estado-muro>Cargando eventos…</p>
                     </div>
+
+                    <div class="events-heading history-heading" id="historial">
+                        <div>
+                            <p class="eyebrow section-eyebrow">LO QUE YA VIVIMOS</p>
+                            <h2>Historial</h2>
+                            <p class="events-intro">Los eventos que ya pasaron, con su conversación.</p>
+                        </div>
+                    </div>
+                    <div class="event-feed" data-historial>
+                        <p class="feed-message" data-estado-historial>Cargando historial…</p>
+                    </div>
+                    <button class="btn more-history-button" type="button" data-accion="ver-mas-historial" hidden>Ver eventos anteriores</button>
                 </div>
             </section>
+
+            <!-- Plantillas que eventos.js copia y completa con los datos de cada evento. -->
+            <template id="plantilla-evento">
+                <article class="discussion-card">
+                    <img class="discussion-cover" data-portada alt="" loading="lazy" hidden />
+                    <header class="discussion-header">
+                        <div class="discussion-author">
+                            <span class="author-avatar discussion-avatar" data-autor-avatar aria-hidden="true"></span>
+                            <div>
+                                <p class="discussion-author-name" data-autor-nombre></p>
+                                <p class="discussion-author-meta">Organiza <span aria-hidden="true">·</span> <span data-publicado></span></p>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="discussion-content">
+                        <p class="discussion-date"><span aria-hidden="true">◷</span> <span data-fecha></span></p>
+                        <h3 data-titulo></h3>
+                        <p data-descripcion></p>
+                        <div class="discussion-details">
+                            <span><span aria-hidden="true">⌖</span><span data-lugar></span></span>
+                            <span><span aria-hidden="true">♧</span><span data-inscritos-cantidad></span></span>
+                        </div>
+                        <div class="event-join">
+                            <button class="btn event-join-button" type="button" data-accion="sumarse" data-solo-activo aria-pressed="false">Me sumo</button>
+                            <ul class="event-attendees" data-inscritos aria-label="Personas inscritas"></ul>
+                            <p class="join-message" data-mensaje-sumarse role="status"></p>
+                        </div>
+                    </div>
+
+                    <details class="comments">
+                        <summary>
+                            <span>Conversación</span>
+                            <span class="comments-count"><em class="comments-count-text" data-comentarios-cantidad></em> <span aria-hidden="true">⌄</span></span>
+                        </summary>
+                        <div class="comments-content">
+                            <div data-comentarios></div>
+                            <p class="comments-note" data-sin-comentarios>Todavía no hay comentarios.</p>
+                            <div class="comment-prompt" data-solo-activo>
+                                <p data-sin-sesion>¿Tienes algo para compartir?</p>
+                                <button class="btn comment-login-button" type="button" popovertarget="login-popover" data-sin-sesion>Inicia sesión para comentar <span aria-hidden="true">→</span></button>
+                                <form class="comment-form" data-formulario="comentario" data-con-sesion hidden>
+                                    <textarea name="texto" rows="2" maxlength="500" placeholder="Escribe un comentario" aria-label="Escribe un comentario" required></textarea>
+                                    <button class="btn comment-submit" type="submit">Comentar</button>
+                                </form>
+                            </div>
+                            <p class="comments-note" data-solo-pasado hidden>El evento terminó: la conversación queda en modo lectura.</p>
+                            <p class="comments-note" data-mensaje role="status"></p>
+                        </div>
+                    </details>
+                </article>
+            </template>
+
+            <template id="plantilla-comentario">
+                <div class="comment">
+                    <span class="author-avatar" data-avatar aria-hidden="true"></span>
+                    <p><strong data-nombre></strong> <span data-texto></span> <time class="comment-time" data-cuando></time></p>
+                </div>
+            </template>
+
             <section class="create-event-popover" id="create-event-popover" popover="auto" aria-labelledby="create-event-title">
                 <div class="create-event-dialog">
                     <header class="create-event-header">
                         <div>
                             <p class="eyebrow">PLANES PARA COMPARTIR</p>
                             <h2 id="create-event-title">Crea un evento</h2>
-                            <p>Completa los datos y prepara un nuevo encuentro.</p>
+                            <p>Completa los datos. Tu evento se publica cuando un moderador lo aprueba.</p>
                         </div>
                         <button class="create-event-close" type="button" popovertarget="create-event-popover" popovertargetaction="hide" aria-label="Cerrar ventana">×</button>
                     </header>
-                    <form class="create-event-form">
+                    <form class="create-event-form" data-formulario="evento">
                         <label class="create-event-field">
                             <span>Título del evento</span>
                             <input name="titulo" type="text" placeholder="Ej. Tarde de juegos" maxlength="80" required />
@@ -260,8 +296,9 @@
                         <label class="create-event-field create-event-cover">
                             <span>Imagen de portada</span>
                             <input name="portada" type="file" accept="image/*" required />
-                            <small>Elige una imagen desde tu dispositivo.</small>
+                            <small>Elige una imagen desde tu dispositivo. Se reduce antes de subirla.</small>
                         </label>
+                        <p class="auth-message" data-mensaje role="status" aria-live="polite"></p>
                         <div class="create-event-actions">
                             <button class="create-event-cancel" type="button" popovertarget="create-event-popover" popovertargetaction="hide">Cancelar</button>
                             <button class="create-event-submit" type="submit">Publicar evento <span aria-hidden="true">→</span></button>

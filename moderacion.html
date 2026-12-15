@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>Moderación — Valhalla</title>
+        <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+        <link href="css/styles.css" rel="stylesheet" />
+        <link href="css/home.css" rel="stylesheet" />
+        <script type="module" src="js/auth.js"></script>
+        <script type="module" src="js/moderacion.js"></script>
+    </head>
+    <body>
+        <nav class="navbar valhalla-nav" aria-label="Navegación principal">
+            <div class="container nav-inner">
+                <a class="navbar-brand brand" href="index.html" aria-label="Valhalla, inicio">
+                    <span class="brand-mark" aria-hidden="true">
+                        <img src="assets/img/logo_valh.png" alt="Logo Valhalla">
+                    </span>
+                    <span>valhalla</span>
+                </a>
+                <div class="nav-links">
+                    <a class="nav-link" href="index.html#galeria">Galería</a>
+                    <a class="nav-link" href="index.html#eventos">Eventos</a>
+                    <a class="nav-link" href="moderacion.html" aria-current="page" data-solo-moderador hidden>Moderación</a>
+                    <div class="session-menu" data-con-sesion data-menu-sesion hidden>
+                        <span class="session-avatar" aria-hidden="true">
+                            <img data-avatar-imagen alt="" hidden />
+                            <span data-avatar-inicial></span>
+                        </span>
+                        <span class="session-name" data-nombre></span>
+                        <button class="session-logout" type="button" data-accion="cerrar-sesion">Cerrar sesión</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main>
+            <!-- Esta página solo la usan moderadores y admins. moderacion.js redirige a la
+                 portada a cualquier otra persona, pero lo que realmente impide aprobar sin
+                 permiso son las políticas de la base de datos. -->
+            <section class="events-section moderation-page" aria-labelledby="moderation-title">
+                <div class="container">
+                    <div class="events-heading">
+                        <div>
+                            <p class="eyebrow section-eyebrow">PANEL DE MODERACIÓN</p>
+                            <h1 class="moderation-title" id="moderation-title">Eventos pendientes</h1>
+                            <p class="events-intro">Aprueba los eventos para publicarlos en el muro, o recházalos con un motivo para quien los creó.</p>
+                        </div>
+                    </div>
+                    <div class="event-feed" data-pendientes aria-live="polite">
+                        <p class="feed-message">Cargando eventos pendientes…</p>
+                    </div>
+                </div>
+            </section>
+
+            <template id="plantilla-pendiente">
+                <article class="discussion-card">
+                    <img class="discussion-cover" data-portada alt="" loading="lazy" hidden />
+                    <div class="discussion-content">
+                        <p class="discussion-date"><span aria-hidden="true">◷</span> <span data-fecha></span></p>
+                        <h2 class="moderation-event-title" data-titulo></h2>
+                        <p data-descripcion></p>
+                        <div class="discussion-details">
+                            <span><span aria-hidden="true">⌖</span><span data-lugar></span></span>
+                            <span><span aria-hidden="true">✎</span><span data-autor></span></span>
+                            <span><span aria-hidden="true">↥</span><span data-enviado></span></span>
+                        </div>
+                        <p class="moderation-warning" data-fecha-pasada hidden>La fecha de este evento ya pasó: si lo apruebas, va directo al historial.</p>
+                        <form class="moderation-form" data-formulario="moderar">
+                            <label class="create-event-field">
+                                <span>Motivo del rechazo (opcional)</span>
+                                <textarea name="motivo" rows="2" maxlength="300" placeholder="Quien creó el evento lo ve en su perfil"></textarea>
+                            </label>
+                            <p class="auth-message" data-mensaje role="status"></p>
+                            <div class="create-event-actions">
+                                <button class="create-event-cancel" type="submit" value="rechazado">Rechazar</button>
+                                <button class="create-event-submit" type="submit" value="aprobado">Aprobar</button>
+                            </div>
+                        </form>
+                    </div>
+                </article>
+            </template>
+        </main>
+    </body>
+</html>
