@@ -45,12 +45,19 @@
                     <div class="events-heading">
                         <div>
                             <p class="eyebrow section-eyebrow">PANEL DE MODERACIÓN</p>
-                            <h1 class="moderation-title" id="moderation-title">Eventos pendientes</h1>
-                            <p class="events-intro">Aprueba los eventos para publicarlos en el muro, o recházalos con un motivo para quien los creó.</p>
+                            <h1 class="moderation-title" id="moderation-title">Contenido pendiente</h1>
+                            <p class="events-intro">Aprueba los eventos y las capturas para publicarlos, o recházalos con un motivo para quien los creó.</p>
                         </div>
                     </div>
-                    <div class="event-feed" data-pendientes aria-live="polite">
+
+                    <h2 class="moderation-section-title" id="eventos-pendientes">Eventos</h2>
+                    <div class="event-feed" data-pendientes="eventos" aria-labelledby="eventos-pendientes" aria-live="polite">
                         <p class="feed-message">Cargando eventos pendientes…</p>
+                    </div>
+
+                    <h2 class="moderation-section-title" id="capturas-pendientes">Capturas</h2>
+                    <div class="event-feed" data-pendientes="capturas" aria-labelledby="capturas-pendientes" aria-live="polite">
+                        <p class="feed-message">Cargando capturas pendientes…</p>
                     </div>
                 </div>
             </section>
@@ -60,7 +67,7 @@
                     <img class="discussion-cover" data-portada alt="" loading="lazy" hidden />
                     <div class="discussion-content">
                         <p class="discussion-date"><span aria-hidden="true">◷</span> <span data-fecha></span></p>
-                        <h2 class="moderation-event-title" data-titulo></h2>
+                        <h3 class="moderation-event-title" data-titulo></h3>
                         <p data-descripcion></p>
                         <div class="discussion-details">
                             <span><span aria-hidden="true">⌖</span><span data-lugar></span></span>
@@ -72,6 +79,34 @@
                             <label class="create-event-field">
                                 <span>Motivo del rechazo (opcional)</span>
                                 <textarea name="motivo" rows="2" maxlength="300" placeholder="Quien creó el evento lo ve en su perfil"></textarea>
+                            </label>
+                            <p class="auth-message" data-mensaje role="status"></p>
+                            <div class="create-event-actions">
+                                <button class="create-event-cancel" type="submit" value="rechazado">Rechazar</button>
+                                <button class="create-event-submit" type="submit" value="aprobado">Aprobar</button>
+                            </div>
+                        </form>
+                    </div>
+                </article>
+            </template>
+
+            <template id="plantilla-captura-pendiente">
+                <article class="discussion-card">
+                    <div class="moderation-images" data-imagenes></div>
+                    <div class="discussion-content">
+                        <p class="discussion-date"><span data-categoria></span> <span aria-hidden="true">·</span> <span data-cantidad-imagenes></span></p>
+                        <h3 class="moderation-event-title" data-titulo></h3>
+                        <p class="moderation-text" data-descripcion></p>
+                        <div class="discussion-details">
+                            <span data-fila-ubicacion><span aria-hidden="true">⌖</span><span data-ubicacion></span></span>
+                            <span data-fila-evento><span aria-hidden="true">◷</span><span data-evento></span></span>
+                            <span><span aria-hidden="true">✎</span><span data-autor></span></span>
+                            <span><span aria-hidden="true">↥</span><span data-enviado></span></span>
+                        </div>
+                        <form class="moderation-form" data-formulario="moderar">
+                            <label class="create-event-field">
+                                <span>Motivo del rechazo (opcional)</span>
+                                <textarea name="motivo" rows="2" maxlength="300" placeholder="Quien subió la captura lo ve en su perfil"></textarea>
                             </label>
                             <p class="auth-message" data-mensaje role="status"></p>
                             <div class="create-event-actions">

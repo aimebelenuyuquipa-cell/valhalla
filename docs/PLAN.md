@@ -98,7 +98,7 @@ js/
   galeria.js          Listado, filtro, detalle, subida y "me gusta" de capturas
   eventos.js          Muro, historial, inscripción y comentarios
   imagenes.js         Compresión de imágenes antes de subirlas
-  formato.js          Fechas en hora de Buenos Aires, tiempo relativo e iniciales
+  formato.js          Fechas en hora de Buenos Aires, tiempo relativo, avatares y categorías
   perfil.js
   moderacion.js
 supabase/
@@ -191,7 +191,7 @@ Todas las tablas usan `uuid` como clave primaria, salvo las tablas de relación,
 | `evento_id` | Opcional. Solo puede apuntar a un evento aprobado que ya terminó. La clave foránea usa `on delete set null`: si se borra el evento, la captura sigue publicada sin vínculo, porque pertenece a otro autor. |
 | `estado`, `motivo_rechazo`, `revisado_por`, `revisado_en` | Igual que en `eventos` |
 
-**`captura_imagenes`**: `captura_id`, `path` y `orden` (de 1 a 5). La clave foránea a `capturas` usa `on delete cascade`. Un trigger impide más de cinco imágenes por captura.
+**`captura_imagenes`**: `captura_id`, `path` y `orden` (de 1 a 5). La clave foránea a `capturas` usa `on delete cascade`. La clave primaria es `(captura_id, orden)` y `orden` solo acepta valores de 1 a 5, así que una captura no puede tener más de cinco imágenes. No hace falta un trigger para eso.
 
 **`me_gusta`**: clave primaria compuesta por `captura_id` y `usuario_id`. La clave foránea a `capturas` usa `on delete cascade`.
 
@@ -220,7 +220,7 @@ Además de las políticas, los permisos de columna limitan qué se puede modific
 | `inscripciones` | Todos | El propio usuario, en eventos aprobados y activos | — | El propio usuario |
 | `comentarios` | Todos, en eventos aprobados | Usuario con sesión, como autor, en eventos aprobados y activos | Nadie | Moderadores |
 | `capturas` | Igual que `eventos` | Usuario con sesión, como autor. Si tiene evento, el evento está aprobado y terminado. | El autor y los moderadores, con la misma condición sobre el evento | El autor y los moderadores |
-| `captura_imagenes` | Igual que su captura | El autor de la captura | — | El autor de la captura y los moderadores |
+| `captura_imagenes` | Igual que su captura | El autor de la captura, solo mientras está pendiente y con una ruta dentro de su carpeta | — | El autor de la captura y los moderadores |
 | `me_gusta` | Todos | El propio usuario, en capturas aprobadas | — | El propio usuario |
 
 ## Imágenes
@@ -237,6 +237,8 @@ Los buckets aceptan archivos de hasta 1 MB en formato WEBP o JPEG. El límite lo
 Las políticas de Storage permiten subir y borrar archivos solo dentro de la carpeta que coincide con el `id` del usuario. Los moderadores pueden borrar cualquier archivo.
 
 Al crear un evento, el navegador genera el `id` del evento con `crypto.randomUUID()`, sube la portada con ese `id` en la ruta y después guarda el evento ya con su `portada_path`. Si el evento no se puede guardar, borra la portada que subió.
+
+Las capturas siguen el mismo orden: el navegador genera el `id`, sube todas las imágenes, guarda la captura y por último guarda la lista de imágenes en `captura_imagenes`. Si algún paso falla, borra la captura y las imágenes que ya subió, para que no quede una captura sin imágenes. Además, la galería pide las capturas con `captura_imagenes!inner`, que deja afuera cualquier captura sin imágenes.
 
 Antes de subir, `js/imagenes.js` dibuja cada imagen en un `canvas`, la reduce a un máximo de 1920 px de ancho y la exporta como WEBP con calidad 0.8. Si el navegador no sabe generar WEBP, la exporta como JPEG y la ruta termina en `.jpg`. Una captura de pantalla queda en unos 200 a 400 KB, lo que permite guardar varios miles de imágenes dentro de 1 GB. Si una imagen comprimida sigue pesando más de 1 MB, el formulario la rechaza con un mensaje.
 
@@ -303,7 +305,7 @@ Para probar los permisos hacen falta al menos dos cuentas: una con rol `usuario`
 
 ### Fase 3: galería de capturas
 
-1. Crear el tipo `categoria_captura`, las tablas `capturas`, `captura_imagenes` y `me_gusta`, el trigger que limita las imágenes a cinco, el bucket `capturas` y todas sus políticas.
+1. Crear el tipo `categoria_captura`, las tablas `capturas`, `captura_imagenes` y `me_gusta`, el límite de cinco imágenes por captura, el bucket `capturas` y todas sus políticas.
 2. Agregar al formulario **Subir nueva captura** los campos de ubicación y de evento. El campo de evento lista los eventos aprobados que ya terminaron.
 3. Comprimir y subir hasta cinco imágenes, guardar la captura como pendiente y mostrar el mismo mensaje de aprobación que en los eventos. El botón **Publicar captura** se desactiva mientras se suben las imágenes.
 4. Cargar la galería desde la base de datos, de a 12 capturas, con el botón **Cargar más**.
@@ -314,6 +316,8 @@ Para probar los permisos hacen falta al menos dos cuentas: una con rol `usuario`
 9. Mostrar en cada evento del historial las capturas vinculadas.
 
 **Listo cuando:** una captura subida aparece en la galería después de aprobarse, se puede filtrar por categoría, se ven todas sus imágenes y el contador de "me gusta" cambia al marcarla.
+
+> **Nota:** Las políticas dejan que quien sube una captura y los moderadores vean las pendientes. Por eso, toda consulta pública (la galería, las capturas de cada evento y la lista de eventos del formulario) filtra por `estado = 'aprobado'`. Si no lo hiciera, una cuenta de moderador vería en la galería contenido que el resto no ve.
 
 ### Fase 4: perfil y edición
 

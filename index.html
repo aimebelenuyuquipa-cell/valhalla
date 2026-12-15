@@ -10,6 +10,7 @@
         <link href="css/home.css" rel="stylesheet" />
         <script type="module" src="js/auth.js"></script>
         <script type="module" src="js/eventos.js"></script>
+        <script type="module" src="js/galeria.js"></script>
     </head>
     <body>
         <nav class="navbar valhalla-nav" aria-label="Navegación principal">
@@ -54,73 +55,90 @@
         </header>
 
         <main>
-            <section class="community-section" id="galeria">
+            <section class="community-section" id="galeria" aria-labelledby="gallery-title">
                 <div class="container">
                     <div class="section-topline">
                         <div>
                             <p class="eyebrow section-eyebrow">MOMENTOS DE LA COMUNIDAD</p>
-                            <h2>Galería</h2>
+                            <h2 id="gallery-title">Galería</h2>
                         </div>
-                        <button class="btn upload-button" type="button" popovertarget="create-capture-popover">
+                        <button class="btn upload-button" type="button" popovertarget="create-capture-popover" data-con-sesion hidden>
+                            <span aria-hidden="true">＋</span> Subir capturas
+                        </button>
+                        <button class="btn upload-button" type="button" popovertarget="login-popover" data-sin-sesion>
                             <span aria-hidden="true">＋</span> Subir capturas
                         </button>
                     </div>
 
-                    <div class="gallery-filter" aria-label="Categorías de contenido">
-                        <a class="filter-link active" href="#galeria">Galería <span>03</span></a>
-                        <a class="filter-link" href="#eventos">Eventos <span>12</span></a>
-                        <p class="filter-caption">Un vistazo a lo que compartimos</p>
+                    <!-- galeria.js marca con aria-pressed la categoría elegida. El value vacío
+                         muestra todas las categorías. -->
+                    <div class="gallery-filter" role="group" aria-label="Filtrar la galería por categoría" data-filtro>
+                        <button class="filter-link" type="button" value="" aria-pressed="true">Todas</button>
+                        <button class="filter-link" type="button" value="divertido" aria-pressed="false">Divertido</button>
+                        <button class="filter-link" type="button" value="casual" aria-pressed="false">Casual</button>
+                        <button class="filter-link" type="button" value="triste" aria-pressed="false">Triste</button>
+                        <button class="filter-link" type="button" value="polemico" aria-pressed="false">Polémico</button>
+                        <button class="filter-link" type="button" value="conmovedor" aria-pressed="false">Conmovedor</button>
+                        <button class="filter-link" type="button" value="romantico" aria-pressed="false">Romántico</button>
                     </div>
 
-                    <div class="row g-4 event-grid" id="galeria-eventos">
-                        <div class="col-md-6 col-lg-4">
-                            <article class="card event-card">
-                                <a class="event-art event-art-one" href="#evento-noche" aria-label="Ver crónica: Una noche para recordar">
-                                    <span class="art-label">Eventos <span aria-hidden="true">↗</span></span>
-                                    <span class="art-sun" aria-hidden="true"></span>
-                                    <span class="art-caption" aria-hidden="true">NOCHE<br />ABIERTA</span>
-                                </a>
-                                <div class="card-body">
-                                    <div class="event-meta"><span>ENCUENTROS</span><time datetime="2026-10-18">18 OCT, 2026</time></div>
-                                    <h3 class="card-title"><a href="#evento-noche">Una noche para recordar</a></h3>
-                                    <p class="card-text">Música, amigos y momentos que merecían quedarse un poco más.</p>
-                                    <div class="event-author"><span class="author-avatar">M</span><span>Por <strong>Martina</strong></span><span class="comment-count">♡ 8</span></div>
-                                </div>
-                            </article>
-                        </div>
-                        <div class="col-md-6 col-lg-4">
-                            <article class="card event-card">
-                                <a class="event-art event-art-two" href="#evento-taller" aria-label="Ver crónica: Ideas que se hicieron realidad">
-                                    <span class="art-label">Eventos <span aria-hidden="true">↗</span></span>
-                                    <span class="art-sun" aria-hidden="true"></span>
-                                    <span class="art-caption" aria-hidden="true">IDEAS<br />EN COMÚN</span>
-                                </a>
-                                <div class="card-body">
-                                    <div class="event-meta"><span>TALLER</span><time datetime="2026-09-27">27 SEP, 2026</time></div>
-                                    <h3 class="card-title"><a href="#evento-taller">Ideas que se hicieron realidad</a></h3>
-                                    <p class="card-text">Una tarde para crear, aprender y descubrir todo lo que podemos hacer.</p>
-                                    <div class="event-author"><span class="author-avatar avatar-pink">L</span><span>Por <strong>Lucía</strong></span><span class="comment-count">♡ 5</span></div>
-                                </div>
-                            </article>
-                        </div>
-                        <div class="col-md-6 col-lg-4">
-                            <article class="card event-card">
-                                <a class="event-art event-art-three" href="#evento-picnic" aria-label="Ver crónica: Domingo sin apuro">
-                                    <span class="art-label">Eventos <span aria-hidden="true">↗</span></span>
-                                    <span class="art-sun" aria-hidden="true"></span>
-                                    <span class="art-caption" aria-hidden="true">DOMINGO<br />SIN APURO</span>
-                                </a>
-                                <div class="card-body">
-                                    <div class="event-meta"><span>AL AIRE LIBRE</span><time datetime="2026-09-06">06 SEP, 2026</time></div>
-                                    <h3 class="card-title"><a href="#evento-picnic">Domingo sin apuro</a></h3>
-                                    <p class="card-text">Sol, algo rico para compartir y la mejor compañía en el parque.</p>
-                                    <div class="event-author"><span class="author-avatar avatar-green">S</span><span>Por <strong>Santi</strong></span><span class="comment-count">♡ 12</span></div>
-                                </div>
-                            </article>
-                        </div>
+                    <div class="row g-4 event-grid" data-galeria aria-live="polite">
+                        <div class="col-12"><p class="feed-message">Cargando capturas…</p></div>
                     </div>
                     <div class="more-events">
-                        <a href="#eventos">Ver todos los eventos <span aria-hidden="true">→</span></a>
+                        <button class="more-history-button" type="button" data-accion="cargar-mas" hidden>Cargar más</button>
+                    </div>
+                </div>
+            </section>
+
+            <template id="plantilla-captura">
+                <div class="col-md-6 col-lg-4">
+                    <article class="card event-card capture-card">
+                        <button class="capture-thumb" type="button" data-accion="ver-captura">
+                            <img data-imagen alt="" loading="lazy" />
+                            <span class="art-label"><span data-cantidad-imagenes></span> <span aria-hidden="true">↗</span></span>
+                        </button>
+                        <div class="card-body">
+                            <div class="event-meta"><span data-categoria></span><time data-fecha></time></div>
+                            <h3 class="card-title"><button type="button" data-accion="ver-captura" data-titulo></button></h3>
+                            <p class="card-text" data-descripcion></p>
+                            <div class="event-author">
+                                <span class="author-avatar" data-autor-avatar aria-hidden="true"></span>
+                                <span>Por <strong data-autor-nombre></strong></span>
+                                <button class="like-button" type="button" data-accion="me-gusta" aria-pressed="false">
+                                    <span aria-hidden="true">♡</span> <span data-me-gusta-cantidad>0</span><span class="visually-hidden"> me gusta</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </template>
+
+            <section class="capture-detail-popover" id="capture-detail-popover" popover="auto" aria-labelledby="capture-detail-title">
+                <div class="capture-detail-dialog">
+                    <header class="create-capture-header">
+                        <div>
+                            <p class="eyebrow" data-categoria></p>
+                            <h2 id="capture-detail-title" data-titulo></h2>
+                        </div>
+                        <button class="create-capture-close" type="button" popovertarget="capture-detail-popover" popovertargetaction="hide" aria-label="Cerrar ventana">×</button>
+                    </header>
+                    <div class="capture-detail-body">
+                        <img class="capture-detail-image" data-imagen-principal alt="" />
+                        <div class="capture-detail-thumbs" data-miniaturas role="group" aria-label="Elegir imagen"></div>
+                        <p class="capture-detail-text" data-descripcion></p>
+                        <div class="discussion-details">
+                            <span data-fila-ubicacion><span aria-hidden="true">⌖</span><span data-ubicacion></span></span>
+                            <span data-fila-evento><span aria-hidden="true">◷</span><span data-evento></span></span>
+                        </div>
+                        <div class="event-author">
+                            <span class="author-avatar" data-autor-avatar aria-hidden="true"></span>
+                            <span>Por <strong data-autor-nombre></strong> <span aria-hidden="true">·</span> <time data-fecha></time></span>
+                            <button class="like-button" type="button" data-accion="me-gusta" aria-pressed="false">
+                                <span aria-hidden="true">♡</span> <span data-me-gusta-cantidad>0</span><span class="visually-hidden"> me gusta</span>
+                            </button>
+                        </div>
+                        <p class="join-message" data-mensaje role="status"></p>
                     </div>
                 </div>
             </section>
@@ -134,12 +152,12 @@
                         </div>
                         <button class="create-capture-close" type="button" popovertarget="create-capture-popover" popovertargetaction="hide" aria-label="Cerrar ventana">×</button>
                     </header>
-                    <form class="create-capture-form">
+                    <form class="create-capture-form" data-formulario="captura">
                         <label class="capture-dropzone">
                             <svg class="capture-upload-icon" viewBox="0 0 32 32" aria-hidden="true">
                                 <path d="M5 22V7a2 2 0 0 1 2-2h13M5 22l6-6 4 4 3-3 5 5M21 5v8m-4-4h8M5 25h22M23 18l4 4m-4-4-4 4" />
                             </svg>
-                            <strong>Arrastra tus capturas aquí o haz clic para buscar</strong>
+                            <strong data-archivos-elegidos>Arrastra tus capturas aquí o haz clic para buscar</strong>
                             <span>JPG, PNG o WEBP · Hasta 5 imágenes por publicación</span>
                             <input name="imagenes" type="file" accept="image/*" multiple required aria-label="Elegir hasta 5 imágenes para la publicación" />
                         </label>
@@ -163,9 +181,21 @@
                             <span>Descripción corta <small>(opcional)</small></span>
                             <textarea name="descripcion" rows="3" placeholder="Cuéntanos un poco sobre este momento..." maxlength="500"></textarea>
                         </label>
+                        <label class="create-capture-field">
+                            <span>Ubicación en el juego <small>(opcional)</small></span>
+                            <input name="ubicacion" type="text" placeholder="Ej. Muelle del norte" maxlength="120" />
+                        </label>
+                        <label class="create-capture-field">
+                            <span>Evento en el que la sacaste <small>(opcional)</small></span>
+                            <select name="evento">
+                                <option value="">Ninguno</option>
+                            </select>
+                            <small>Solo aparecen los eventos que ya terminaron.</small>
+                        </label>
+                        <p class="auth-message" data-mensaje role="status" aria-live="polite"></p>
                         <div class="create-capture-actions">
                             <button class="create-capture-cancel" type="button" popovertarget="create-capture-popover" popovertargetaction="hide">Cancelar</button>
-                            <button class="create-capture-submit" type="button">Publicar captura</button>
+                            <button class="create-capture-submit" type="submit">Publicar captura</button>
                         </div>
                     </form>
                 </div>
@@ -231,6 +261,10 @@
                             <button class="btn event-join-button" type="button" data-accion="sumarse" data-solo-activo aria-pressed="false">Me sumo</button>
                             <ul class="event-attendees" data-inscritos aria-label="Personas inscritas"></ul>
                             <p class="join-message" data-mensaje-sumarse role="status"></p>
+                        </div>
+                        <div class="event-captures" data-capturas-evento hidden>
+                            <p class="event-captures-title">Capturas de este evento</p>
+                            <ul class="event-captures-list" data-capturas-lista></ul>
                         </div>
                     </div>
 

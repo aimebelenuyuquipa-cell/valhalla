@@ -73,17 +73,23 @@ for (const imagen of document.querySelectorAll('[data-avatar-imagen]')) {
 
 // Muestra u oculta los elementos marcados con data-sin-sesion y data-con-sesion, y completa
 // el menú de la cuenta con el nombre y el avatar.
-function mostrarSesion() {
+// Muestra u oculta los elementos que dependen de la sesión dentro de raiz. Los módulos que
+// crean tarjetas después de cargar la página la llaman con cada tarjeta nueva.
+export function ajustarASesion(raiz = document) {
     const conSesion = Boolean(estado.usuario);
-    for (const elemento of document.querySelectorAll('[data-sin-sesion]')) {
+    for (const elemento of raiz.querySelectorAll('[data-sin-sesion]')) {
         elemento.hidden = conSesion;
     }
-    for (const elemento of document.querySelectorAll('[data-con-sesion]')) {
+    for (const elemento of raiz.querySelectorAll('[data-con-sesion]')) {
         elemento.hidden = !conSesion;
     }
-    for (const elemento of document.querySelectorAll('[data-solo-moderador]')) {
+    for (const elemento of raiz.querySelectorAll('[data-solo-moderador]')) {
         elemento.hidden = !esModerador();
     }
+}
+
+function mostrarSesion() {
+    ajustarASesion();
 
     const nombre = estado.perfil?.nombre_visible ?? 'Mi cuenta';
     for (const menu of document.querySelectorAll('[data-menu-sesion]')) {

@@ -2143,3 +2143,280 @@ button.login-link:focus-visible {
     border-color: #ffb4b4;
     color: #ffd6d6;
 }
+
+/* Galería: filtro, tarjetas, detalle y "me gusta" ---------------------------------------- */
+
+/* El filtro usa botones con el mismo aspecto que tenían los enlaces. En pantallas chicas
+   las categorías pasan a una segunda línea. */
+.gallery-filter {
+    flex-wrap: wrap;
+    row-gap: 12px;
+}
+
+.capture-card .event-meta span {
+    text-transform: uppercase;
+}
+
+button.filter-link {
+    flex-shrink: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.filter-link[aria-pressed="true"] {
+    color: #ffffff;
+}
+
+.filter-link[aria-pressed="false"] {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.filter-link[aria-pressed="true"]::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: #ffffff;
+    content: "";
+}
+
+.capture-thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 205px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: #0c3f51;
+    cursor: zoom-in;
+}
+
+.capture-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.capture-thumb:hover img {
+    transform: scale(1.03);
+}
+
+.capture-card .card-title button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font: inherit;
+    text-align: left;
+    letter-spacing: inherit;
+    cursor: pointer;
+}
+
+.capture-card .card-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+.like-button {
+    margin-left: auto;
+    padding: 4px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    background: transparent;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.like-button:hover {
+    border-color: #ffffff;
+}
+
+.like-button[aria-pressed="true"] {
+    border-color: #ff9fd8;
+    color: #ffc6ea;
+}
+
+.like-button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.capture-detail-popover {
+    position: fixed;
+    inset: 0;
+    width: min(860px, calc(100% - 32px));
+    max-height: 92vh;
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #285160;
+    border-radius: 8px;
+    background: #0b303d;
+    color: #e8f1f3;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+}
+
+.capture-detail-popover::backdrop {
+    background: rgba(1, 16, 22, 0.75);
+}
+
+.capture-detail-body {
+    display: grid;
+    gap: 14px;
+    padding: 16px 22px 22px;
+}
+
+.capture-detail-image {
+    display: block;
+    width: 100%;
+    max-height: 62vh;
+    border-radius: 4px;
+    background: #022936;
+    object-fit: contain;
+}
+
+.capture-detail-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.capture-detail-thumbs button,
+.event-capture {
+    width: 76px;
+    height: 50px;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    background: #022936;
+    cursor: pointer;
+}
+
+.capture-detail-thumbs button[aria-pressed="true"] {
+    border-color: #ffffff;
+}
+
+.capture-detail-thumbs img,
+.event-capture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.capture-detail-text {
+    margin: 0;
+    color: #e3edef;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.capture-detail-body .discussion-details:has(> span:not([hidden])) {
+    margin-top: 0;
+}
+
+.capture-detail-body .event-author {
+    padding-top: 14px;
+}
+
+.event-captures {
+    margin-top: 18px;
+}
+
+.event-captures-title {
+    margin: 0 0 8px;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.event-captures-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.event-capture {
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.event-capture:hover {
+    border-color: #ffffff;
+}
+
+button.filter-link:focus-visible,
+.capture-thumb:focus-visible,
+.capture-card .card-title button:focus-visible,
+.like-button:focus-visible,
+.capture-detail-thumbs button:focus-visible,
+.event-capture:focus-visible {
+    outline: 3px solid rgba(121, 183, 197, 0.45);
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .capture-detail-body {
+        padding: 13px 16px 16px;
+    }
+}
+
+.moderation-section-title {
+    margin: 44px 0 0;
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+}
+
+.moderation-images {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 6px;
+    padding: 6px;
+    background: #0c3f51;
+}
+
+.moderation-images a {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 3px;
+}
+
+.moderation-images img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.moderation-images a:focus-visible {
+    outline: 3px solid rgba(121, 183, 197, 0.45);
+    outline-offset: 2px;
+}
+
+.moderation-text {
+    white-space: pre-line;
+}

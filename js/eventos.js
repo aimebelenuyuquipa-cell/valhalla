@@ -2,18 +2,19 @@
 // Todo el texto que escriben las personas se muestra con textContent, nunca con innerHTML,
 // para que nadie pueda inyectar código en la página.
 import { supabase } from './supabase.js';
-import { sesionActual, sesionLista, pedirInicioDeSesion } from './auth.js';
+import { sesionActual, sesionLista, pedirInicioDeSesion, ajustarASesion } from './auth.js';
 import { comprimirImagen, ImagenDemasiadoPesada } from './imagenes.js';
-import { fechaDeEvento, haceCuanto, fechaLocalAIso, ahoraParaInput, inicialDe, plural } from './formato.js';
+import { fechaDeEvento, haceCuanto, fechaLocalAIso, ahoraParaInput, plural, ponerAvatar } from './formato.js';
 
 // eventos tiene dos referencias a perfiles (autor y moderador), por eso el autor se pide
 // nombrando la clave foránea. evento_activo es una función de la base que se pide como
-// si fuera una columna.
+// si fuera una columna. Las capturas vinculadas se muestran en los eventos del historial.
 const CAMPOS_EVENTO = `
     id, titulo, descripcion, fecha_hora, lugar, portada_path, created_at, evento_activo,
     autor:perfiles!eventos_autor_id_fkey(nombre_visible, avatar_url),
     inscripciones(usuario_id, created_at, usuario:perfiles(nombre_visible, avatar_url)),
-    comentarios(id, texto, created_at, autor:perfiles(nombre_visible, avatar_url))
+    comentarios(id, texto, created_at, autor:perfiles(nombre_visible, avatar_url)),
+    capturas(id, titulo, created_at, captura_imagenes!inner(path, orden))
 `;
 
 const HISTORIAL_POR_PAGINA = 10;
@@ -33,43 +34,22 @@ function consultaEventos() {
         .from('eventos')
         .select(CAMPOS_EVENTO)
         .eq('estado', 'aprobado')
+        // Quien subió una captura pendiente también la ve; acá se muestran solo las aprobadas.
+        .eq('capturas.estado', 'aprobado')
         .order('created_at', { referencedTable: 'inscripciones' })
-        .order('created_at', { referencedTable: 'comentarios' });
+        .order('created_at', { referencedTable: 'comentarios' })
+        .order('created_at', { referencedTable: 'capturas' });
 }
 
 function urlPortada(path) {
     return supabase.storage.from('portadas').getPublicUrl(path).data.publicUrl;
 }
 
+function urlCaptura(path) {
+    return supabase.storage.from('capturas').getPublicUrl(path).data.publicUrl;
+}
+
 // Armado de tarjetas --------------------------------------------------------------------
-
-function ponerAvatar(elemento, perfil) {
-    const nombre = perfil?.nombre_visible ?? '';
-    elemento.replaceChildren();
-    if (perfil?.avatar_url) {
-        const imagen = document.createElement('img');
-        imagen.src = perfil.avatar_url;
-        imagen.alt = '';
-        imagen.addEventListener('error', () => {
-            elemento.textContent = inicialDe(nombre);
-        });
-        elemento.append(imagen);
-    } else {
-        elemento.textContent = inicialDe(nombre);
-    }
-}
-
-// Las tarjetas se crean después de que auth.js ajustó la página, así que los elementos
-// que dependen de la sesión se ajustan acá también.
-function ajustarASesion(raiz) {
-    const conSesion = Boolean(sesionActual().usuario);
-    for (const elemento of raiz.querySelectorAll('[data-sin-sesion]')) {
-        elemento.hidden = conSesion;
-    }
-    for (const elemento of raiz.querySelectorAll('[data-con-sesion]')) {
-        elemento.hidden = !conSesion;
-    }
-}
 
 function crearComentario(comentario) {
     const nodo = plantillaComentario.content.firstElementChild.cloneNode(true);
@@ -130,6 +110,29 @@ function crearTarjeta(evento) {
     campo('comentarios').append(...comentarios.map(crearComentario));
     campo('sin-comentarios').hidden = comentarios.length > 0;
     tarjeta.querySelector('[data-formulario="comentario"]').addEventListener('submit', (e) => comentar(e, tarjeta));
+
+    // Capturas vinculadas: solo los eventos terminados las tienen. Cada miniatura abre el
+    // detalle de la captura, que maneja galeria.js.
+    const capturasEvento = evento.capturas ?? [];
+    campo('capturas-evento').hidden = capturasEvento.length === 0;
+    for (const captura of capturasEvento) {
+        const primera = [...captura.captura_imagenes].sort((a, b) => a.orden - b.orden)[0];
+        const item = document.createElement('li');
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'event-capture';
+        boton.setAttribute('aria-label', `Ver la captura «${captura.titulo}»`);
+        const imagen = document.createElement('img');
+        imagen.src = urlCaptura(primera.path);
+        imagen.alt = '';
+        imagen.loading = 'lazy';
+        boton.append(imagen);
+        boton.addEventListener('click', () => {
+            document.dispatchEvent(new CustomEvent('valhalla:ver-captura', { detail: { id: captura.id } }));
+        });
+        item.append(boton);
+        campo('capturas-lista').append(item);
+    }
 
     // Un evento terminado queda en modo lectura: sin "Me sumo" ni formulario de comentarios.
     for (const elemento of tarjeta.querySelectorAll('[data-solo-activo]')) {

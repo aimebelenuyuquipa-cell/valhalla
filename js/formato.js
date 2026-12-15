@@ -1,4 +1,4 @@
-// Formato de fechas y nombres compartido por las páginas. Todas las fechas se muestran en
+// Formato de fechas, nombres y avatares compartido por las páginas. Todas las fechas se muestran en
 // la hora de Buenos Aires, sin importar la zona horaria de quien visita el sitio.
 
 const ZONA = 'America/Argentina/Buenos_Aires';
@@ -17,6 +17,12 @@ const formatoHora = new Intl.DateTimeFormat('es-AR', {
     minute: '2-digit',
     hourCycle: 'h23',
 });
+const formatoDia = new Intl.DateTimeFormat('es-AR', {
+    timeZone: ZONA,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+});
 const formatoAnio = new Intl.DateTimeFormat('es-AR', { timeZone: ZONA, year: 'numeric' });
 const formatoRelativo = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
 
@@ -32,6 +38,14 @@ export function fechaDeEvento(iso) {
         texto += ` de ${formatoAnio.format(fecha)}`;
     }
     return `${texto} · ${formatoHora.format(fecha)}`;
+}
+
+// "14 dic 2026", para las tarjetas de la galería.
+export function fechaCorta(iso) {
+    const partes = Object.fromEntries(
+        formatoDia.formatToParts(new Date(iso)).map(({ type, value }) => [type, value]),
+    );
+    return `${partes.day} ${partes.month.replace('.', '')} ${partes.year}`;
 }
 
 // "hace 2 horas", "ayer", "hace 3 días".
@@ -83,4 +97,32 @@ export function inicialDe(nombre) {
 // "1 persona inscrita", "3 personas inscritas", "Sin comentarios"...
 export function plural(cantidad, singular, pluralTexto) {
     return `${cantidad} ${cantidad === 1 ? singular : pluralTexto}`;
+}
+
+// Nombres de las categorías de capturas tal como se muestran. Las claves son los valores
+// del tipo categoria_captura de la base de datos.
+export const CATEGORIAS = {
+    divertido: 'Divertido',
+    casual: 'Casual',
+    triste: 'Triste',
+    polemico: 'Polémico',
+    conmovedor: 'Conmovedor',
+    romantico: 'Romántico',
+};
+
+// Pone en elemento la foto de perfil, o la inicial del nombre si no hay foto o no carga.
+export function ponerAvatar(elemento, perfil) {
+    const nombre = perfil?.nombre_visible ?? '';
+    elemento.replaceChildren();
+    if (perfil?.avatar_url) {
+        const imagen = document.createElement('img');
+        imagen.src = perfil.avatar_url;
+        imagen.alt = '';
+        imagen.addEventListener('error', () => {
+            elemento.textContent = inicialDe(nombre);
+        });
+        elemento.append(imagen);
+    } else {
+        elemento.textContent = inicialDe(nombre);
+    }
 }
