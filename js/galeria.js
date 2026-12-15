@@ -5,13 +5,14 @@
 import { supabase } from './supabase.js';
 import { sesionActual, sesionLista, pedirInicioDeSesion, ajustarASesion } from './auth.js';
 import { comprimirImagen, ImagenDemasiadoPesada } from './imagenes.js';
-import { fechaCorta, fechaDeEvento, plural, ponerAvatar, CATEGORIAS } from './formato.js';
+import { fechaCorta, fechaDeEvento, plural, ponerAvatar, urlPerfil, CATEGORIAS } from './formato.js';
+import { puedeBorrar, borrarCaptura } from './publicaciones.js';
 
 // capturas tiene dos referencias a perfiles (autor y moderador), por eso el autor se pide
 // nombrando la clave foránea. "!inner" deja afuera las capturas que no tienen imágenes.
 const CAMPOS_CAPTURA = `
-    id, titulo, categoria, descripcion, ubicacion, created_at,
-    autor:perfiles!capturas_autor_id_fkey(nombre_visible, avatar_url),
+    id, autor_id, titulo, categoria, descripcion, ubicacion, created_at,
+    autor:perfiles!capturas_autor_id_fkey(nombre_usuario, nombre_visible, avatar_url),
     evento:eventos(titulo, fecha_hora),
     captura_imagenes!inner(path, orden),
     me_gusta(usuario_id)
@@ -49,6 +50,16 @@ function consultaCapturas() {
 
 function urlImagen(path) {
     return supabase.storage.from('capturas').getPublicUrl(path).data.publicUrl;
+}
+
+// Un enlace al perfil del autor. Si el perfil no llegó, queda solo el nombre.
+function enlazarPerfil(enlace, perfil) {
+    enlace.textContent = perfil?.nombre_visible ?? 'Alguien';
+    if (perfil?.nombre_usuario) {
+        enlace.href = urlPerfil(perfil.nombre_usuario);
+    } else {
+        enlace.removeAttribute('href');
+    }
 }
 
 function imagenesOrdenadas(captura) {
@@ -126,7 +137,7 @@ function crearTarjeta(captura) {
     campo('titulo').textContent = captura.titulo;
     campo('descripcion').textContent = captura.descripcion ?? '';
     ponerAvatar(campo('autor-avatar'), captura.autor);
-    campo('autor-nombre').textContent = captura.autor?.nombre_visible ?? 'Alguien';
+    enlazarPerfil(campo('autor-nombre'), captura.autor);
 
     const miniatura = columna.querySelector('.capture-thumb');
     miniatura.setAttribute('aria-label', `Ver la captura «${captura.titulo}»`);
@@ -243,7 +254,8 @@ function llenarDetalle(captura) {
         : '';
     campo('fila-evento').hidden = !captura.evento;
     ponerAvatar(campo('autor-avatar'), captura.autor);
-    campo('autor-nombre').textContent = captura.autor?.nombre_visible ?? 'Alguien';
+    enlazarPerfil(campo('autor-nombre'), captura.autor);
+    campo('acciones-detalle').hidden = !puedeBorrar(captura.autor_id);
     campo('fecha').dateTime = captura.created_at;
     campo('fecha').textContent = fechaCorta(captura.created_at);
     campo('mensaje').textContent = '';
@@ -285,6 +297,17 @@ async function abrirDetalle(id) {
 
 ventanaDetalle.querySelector('[data-accion="me-gusta"]').addEventListener('click', () => {
     alternarMeGusta(ventanaDetalle.dataset.capturaId, ventanaDetalle.querySelector('[data-mensaje]'));
+});
+
+ventanaDetalle.querySelector('[data-accion="borrar-captura"]').addEventListener('click', async () => {
+    const id = ventanaDetalle.dataset.capturaId;
+    if (await borrarCaptura(capturas.get(id))) {
+        ventanaDetalle.hidePopover();
+        capturas.delete(id);
+        // La captura puede estar también en el historial de eventos: se recarga todo.
+        await recargar();
+        document.dispatchEvent(new CustomEvent('valhalla:captura-borrada', { detail: { id } }));
+    }
 });
 
 // Las capturas vinculadas a un evento del historial piden abrir su detalle con este evento.

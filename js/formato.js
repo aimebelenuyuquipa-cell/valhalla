@@ -72,8 +72,9 @@ export function fechaLocalAIso(valor) {
     return new Date(`${valor}:00${DIFERENCIA_UTC}`).toISOString();
 }
 
-// Valor mínimo para un <input type="datetime-local">: el minuto actual en Buenos Aires.
-export function ahoraParaInput() {
+// Valor para un <input type="datetime-local"> a partir de una fecha ISO, en hora de
+// Buenos Aires. Se usa para mostrar la fecha guardada al editar un evento.
+export function isoParaInput(iso) {
     const partes = Object.fromEntries(
         new Intl.DateTimeFormat('en-CA', {
             timeZone: ZONA,
@@ -84,10 +85,15 @@ export function ahoraParaInput() {
             minute: '2-digit',
             hourCycle: 'h23',
         })
-            .formatToParts(new Date())
+            .formatToParts(new Date(iso))
             .map(({ type, value }) => [type, value]),
     );
     return `${partes.year}-${partes.month}-${partes.day}T${partes.hour}:${partes.minute}`;
+}
+
+// Valor mínimo para un <input type="datetime-local">: el minuto actual en Buenos Aires.
+export function ahoraParaInput() {
+    return isoParaInput(new Date().toISOString());
 }
 
 export function inicialDe(nombre) {
@@ -97,6 +103,11 @@ export function inicialDe(nombre) {
 // "1 persona inscrita", "3 personas inscritas", "Sin comentarios"...
 export function plural(cantidad, singular, pluralTexto) {
     return `${cantidad} ${cantidad === 1 ? singular : pluralTexto}`;
+}
+
+// Dirección del perfil de una cuenta, por ejemplo perfil.html?u=martina_rojas.
+export function urlPerfil(nombreUsuario) {
+    return `perfil.html?u=${encodeURIComponent(nombreUsuario)}`;
 }
 
 // Nombres de las categorías de capturas tal como se muestran. Las claves son los valores

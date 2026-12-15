@@ -3,7 +3,7 @@
 // moderar sin permiso son las políticas de la base de datos.
 import { supabase } from './supabase.js';
 import { sesionLista, esModerador } from './auth.js';
-import { fechaDeEvento, haceCuanto, plural, CATEGORIAS } from './formato.js';
+import { fechaDeEvento, haceCuanto, plural, urlPerfil, CATEGORIAS } from './formato.js';
 
 // Cada tipo de contenido pendiente: su tabla, lo que se pide de ella, cómo se arma la
 // tarjeta y el mensaje cuando no queda nada.
@@ -47,8 +47,13 @@ function mostrarEstado(contenedor, texto) {
     contenedor.replaceChildren(mensaje);
 }
 
-function nombreDeAutor(autor) {
-    return `${autor?.nombre_visible ?? 'Alguien'} (@${autor?.nombre_usuario ?? '?'})`;
+// Muestra "Nombre (@usuario)" con un enlace al perfil, por si hace falta ver qué más
+// publicó esa cuenta antes de decidir.
+function enlazarAutor(enlace, autor) {
+    enlace.textContent = `${autor?.nombre_visible ?? 'Alguien'} (@${autor?.nombre_usuario ?? '?'})`;
+    if (autor?.nombre_usuario) {
+        enlace.href = urlPerfil(autor.nombre_usuario);
+    }
 }
 
 function crearTarjetaEvento(evento) {
@@ -63,7 +68,7 @@ function crearTarjetaEvento(evento) {
     campo('titulo').textContent = evento.titulo;
     campo('descripcion').textContent = evento.descripcion;
     campo('lugar').textContent = evento.lugar;
-    campo('autor').textContent = nombreDeAutor(evento.autor);
+    enlazarAutor(campo('autor'), evento.autor);
     campo('enviado').textContent = `enviado ${haceCuanto(evento.created_at)}`;
     campo('fecha-pasada').hidden = evento.evento_activo;
     return tarjeta;
@@ -98,7 +103,7 @@ function crearTarjetaCaptura(captura) {
     campo('fila-ubicacion').hidden = !captura.ubicacion;
     campo('evento').textContent = captura.evento ? `Evento: ${captura.evento.titulo}` : '';
     campo('fila-evento').hidden = !captura.evento;
-    campo('autor').textContent = nombreDeAutor(captura.autor);
+    enlazarAutor(campo('autor'), captura.autor);
     campo('enviado').textContent = `enviada ${haceCuanto(captura.created_at)}`;
     return tarjeta;
 }

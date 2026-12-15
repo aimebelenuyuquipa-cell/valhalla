@@ -27,11 +27,14 @@
                     <a class="nav-link" href="moderacion.html" data-solo-moderador hidden>Moderación</a>
                     <button class="login-link" type="button" popovertarget="login-popover" data-sin-sesion>Iniciar sesión <span aria-hidden="true">↗</span></button>
                     <div class="session-menu" data-con-sesion data-menu-sesion hidden>
-                        <span class="session-avatar" aria-hidden="true">
-                            <img data-avatar-imagen alt="" hidden />
-                            <span data-avatar-inicial></span>
-                        </span>
-                        <span class="session-name" data-nombre></span>
+                        <a class="session-profile" href="perfil.html" data-enlace-perfil>
+                            <span class="visually-hidden">Mi perfil: </span>
+                            <span class="session-avatar" aria-hidden="true">
+                                <img data-avatar-imagen alt="" hidden />
+                                <span data-avatar-inicial></span>
+                            </span>
+                            <span class="session-name" data-nombre></span>
+                        </a>
                         <button class="session-logout" type="button" data-accion="cerrar-sesion">Cerrar sesión</button>
                     </div>
                 </div>
@@ -104,7 +107,7 @@
                             <p class="card-text" data-descripcion></p>
                             <div class="event-author">
                                 <span class="author-avatar" data-autor-avatar aria-hidden="true"></span>
-                                <span>Por <strong data-autor-nombre></strong></span>
+                                <span>Por <strong><a data-autor-nombre></a></strong></span>
                                 <button class="like-button" type="button" data-accion="me-gusta" aria-pressed="false">
                                     <span aria-hidden="true">♡</span> <span data-me-gusta-cantidad>0</span><span class="visually-hidden"> me gusta</span>
                                 </button>
@@ -133,12 +136,15 @@
                         </div>
                         <div class="event-author">
                             <span class="author-avatar" data-autor-avatar aria-hidden="true"></span>
-                            <span>Por <strong data-autor-nombre></strong> <span aria-hidden="true">·</span> <time data-fecha></time></span>
+                            <span>Por <strong><a data-autor-nombre></a></strong> <span aria-hidden="true">·</span> <time data-fecha></time></span>
                             <button class="like-button" type="button" data-accion="me-gusta" aria-pressed="false">
                                 <span aria-hidden="true">♡</span> <span data-me-gusta-cantidad>0</span><span class="visually-hidden"> me gusta</span>
                             </button>
                         </div>
                         <p class="join-message" data-mensaje role="status"></p>
+                        <div class="capture-detail-actions" data-acciones-detalle hidden>
+                            <button class="card-delete" type="button" data-accion="borrar-captura">Borrar captura</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -243,10 +249,11 @@
                         <div class="discussion-author">
                             <span class="author-avatar discussion-avatar" data-autor-avatar aria-hidden="true"></span>
                             <div>
-                                <p class="discussion-author-name" data-autor-nombre></p>
+                                <p class="discussion-author-name"><a data-autor-nombre></a></p>
                                 <p class="discussion-author-meta">Organiza <span aria-hidden="true">·</span> <span data-publicado></span></p>
                             </div>
                         </div>
+                        <button class="card-delete" type="button" data-accion="borrar-evento" hidden>Borrar evento</button>
                     </header>
 
                     <div class="discussion-content">
@@ -294,7 +301,8 @@
             <template id="plantilla-comentario">
                 <div class="comment">
                     <span class="author-avatar" data-avatar aria-hidden="true"></span>
-                    <p><strong data-nombre></strong> <span data-texto></span> <time class="comment-time" data-cuando></time></p>
+                    <p><strong><a data-nombre></a></strong> <span data-texto></span> <time class="comment-time" data-cuando></time></p>
+                    <button class="comment-delete" type="button" data-accion="borrar-comentario" data-solo-moderador hidden>Borrar</button>
                 </div>
             </template>
 

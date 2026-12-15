@@ -4,6 +4,7 @@
 // cambia. Las ventanas de inicio de sesión y de nombre de usuario son opcionales: una
 // página que no las tiene solo muestra la sesión en la barra.
 import { supabase } from './supabase.js';
+import { urlPerfil } from './formato.js';
 
 const CAMPOS_PERFIL = 'id, nombre_usuario, nombre_usuario_elegido, nombre_visible, avatar_url, rol';
 
@@ -71,8 +72,6 @@ for (const imagen of document.querySelectorAll('[data-avatar-imagen]')) {
     });
 }
 
-// Muestra u oculta los elementos marcados con data-sin-sesion y data-con-sesion, y completa
-// el menú de la cuenta con el nombre y el avatar.
 // Muestra u oculta los elementos que dependen de la sesión dentro de raiz. Los módulos que
 // crean tarjetas después de cargar la página la llaman con cada tarjeta nueva.
 export function ajustarASesion(raiz = document) {
@@ -88,12 +87,17 @@ export function ajustarASesion(raiz = document) {
     }
 }
 
+// Ajusta la página a la sesión y completa el menú de la cuenta con el nombre, el avatar y
+// el enlace al perfil propio.
 function mostrarSesion() {
     ajustarASesion();
 
     const nombre = estado.perfil?.nombre_visible ?? 'Mi cuenta';
     for (const menu of document.querySelectorAll('[data-menu-sesion]')) {
         menu.querySelector('[data-nombre]').textContent = nombre;
+        if (estado.perfil) {
+            menu.querySelector('[data-enlace-perfil]').href = urlPerfil(estado.perfil.nombre_usuario);
+        }
         const imagen = menu.querySelector('[data-avatar-imagen]');
         const inicial = menu.querySelector('[data-avatar-inicial]');
         inicial.textContent = inicialDe(nombre);
@@ -202,6 +206,21 @@ for (const boton of document.querySelectorAll('[data-accion="cerrar-sesion"]')) 
             console.error('Error al cerrar la sesión.', error);
         }
     });
+}
+
+// Cambia el nombre visible de la cuenta actual. Devuelve el error de Supabase, si hubo uno.
+export async function cambiarNombreVisible(nombreVisible) {
+    const { data, error } = await supabase
+        .from('perfiles')
+        .update({ nombre_visible: nombreVisible })
+        .eq('id', estado.usuario.id)
+        .select(CAMPOS_PERFIL)
+        .single();
+    if (!error) {
+        estado.perfil = data;
+        mostrarSesion();
+    }
+    return error;
 }
 
 // Nombre de usuario de las cuentas de email ---------------------------------------------

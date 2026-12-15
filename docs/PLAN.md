@@ -99,8 +99,9 @@ js/
   eventos.js          Muro, historial, inscripción y comentarios
   imagenes.js         Compresión de imágenes antes de subirlas
   formato.js          Fechas en hora de Buenos Aires, tiempo relativo, avatares y categorías
-  perfil.js
-  moderacion.js
+  perfil.js           Datos del perfil, estado de las publicaciones propias y edición
+  publicaciones.js    Borrado de eventos, capturas y comentarios, con sus archivos
+  moderacion.js       Eventos y capturas pendientes
 supabase/
   migrations/         Scripts SQL de tablas, políticas y triggers, en orden
 docs/
@@ -204,7 +205,7 @@ Todas las tablas usan `uuid` como clave primaria, salvo las tablas de relación,
 | `generar_nombre_usuario(base)` | Convierte un texto en un nombre de usuario válido y, si ya existe, le agrega un número al final. |
 | `private.es_moderador()` | Devuelve `true` si el usuario actual tiene rol `moderador` o `admin`. Se declara `security definer` y con `set search_path = ''` para poder usarla dentro de las políticas de `perfiles` sin que la consulta se llame a sí misma. Está en el esquema `private`, que la API no publica, para que no se pueda llamar desde internet. |
 | `proteger_perfil()` | Trigger en `perfiles`. Rechaza el cambio de `nombre_usuario` una vez elegido, marca `nombre_usuario_elegido` cuando se elige y actualiza `updated_at`. Los cambios desde el panel de Supabase no pasan por estas reglas, para que un admin pueda asignar roles y corregir datos. |
-| `proteger_estado()` | Trigger en `eventos` y `capturas`. Si quien crea o edita no es moderador, fuerza `estado = 'pendiente'` y borra los datos de revisión. Así nadie aprueba su propio contenido, y una publicación editada vuelve a revisión. |
+| `proteger_estado()` | Trigger en `eventos` y `capturas`. Si quien crea o edita no es moderador, fuerza `estado = 'pendiente'` y borra los datos de revisión. Así nadie aprueba su propio contenido, y una publicación editada vuelve a revisión. Las cuentas de moderador no pasan por esta regla, por eso el formulario de edición del perfil pide además `estado = 'pendiente'`: así lo que edita un moderador también vuelve a revisión. |
 | `evento_activo(evento)` | Devuelve `true` si todavía no pasó la medianoche del día del evento, en la zona horaria `America/Argentina/Buenos_Aires`. La usan las políticas de inscripciones y comentarios. Como recibe una fila de `eventos` y está en el esquema `public`, el sitio la pide como si fuera una columna más (`select=*,evento_activo`) y la usa para separar el muro del historial. |
 
 ## Reglas de acceso (RLS)
@@ -327,6 +328,8 @@ Para probar los permisos hacen falta al menos dos cuentas: una con rol `usuario`
 4. Permitir a los moderadores borrar eventos, capturas y comentarios desde el sitio.
 
 **Listo cuando:** un usuario ve el estado de todo lo que publicó, puede editarlo (y lo editado vuelve a revisión) o borrarlo, y un moderador puede borrar contenido de otros.
+
+> **Nota:** Al borrar, el sitio borra primero la fila y después los archivos de Storage. Si fallara al revés, la publicación quedaría con imágenes rotas; así, en el peor caso, queda un archivo sin usar. Un evento que ya terminó no se puede editar, porque la base exige una fecha futura, pero sí se puede borrar. Al cambiar la portada de un evento, la nueva se sube con otro nombre, para que el navegador no siga mostrando la vieja guardada en su caché, y la vieja se borra.
 
 ### Fase 5: portada y cierre
 

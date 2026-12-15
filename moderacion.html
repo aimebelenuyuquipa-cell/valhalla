@@ -25,11 +25,14 @@
                     <a class="nav-link" href="index.html#eventos">Eventos</a>
                     <a class="nav-link" href="moderacion.html" aria-current="page" data-solo-moderador hidden>Moderación</a>
                     <div class="session-menu" data-con-sesion data-menu-sesion hidden>
-                        <span class="session-avatar" aria-hidden="true">
-                            <img data-avatar-imagen alt="" hidden />
-                            <span data-avatar-inicial></span>
-                        </span>
-                        <span class="session-name" data-nombre></span>
+                        <a class="session-profile" href="perfil.html" data-enlace-perfil>
+                            <span class="visually-hidden">Mi perfil: </span>
+                            <span class="session-avatar" aria-hidden="true">
+                                <img data-avatar-imagen alt="" hidden />
+                                <span data-avatar-inicial></span>
+                            </span>
+                            <span class="session-name" data-nombre></span>
+                        </a>
                         <button class="session-logout" type="button" data-accion="cerrar-sesion">Cerrar sesión</button>
                     </div>
                 </div>
@@ -71,7 +74,7 @@
                         <p data-descripcion></p>
                         <div class="discussion-details">
                             <span><span aria-hidden="true">⌖</span><span data-lugar></span></span>
-                            <span><span aria-hidden="true">✎</span><span data-autor></span></span>
+                            <span><span aria-hidden="true">✎</span><a data-autor></a></span>
                             <span><span aria-hidden="true">↥</span><span data-enviado></span></span>
                         </div>
                         <p class="moderation-warning" data-fecha-pasada hidden>La fecha de este evento ya pasó: si lo apruebas, va directo al historial.</p>
@@ -100,7 +103,7 @@
                         <div class="discussion-details">
                             <span data-fila-ubicacion><span aria-hidden="true">⌖</span><span data-ubicacion></span></span>
                             <span data-fila-evento><span aria-hidden="true">◷</span><span data-evento></span></span>
-                            <span><span aria-hidden="true">✎</span><span data-autor></span></span>
+                            <span><span aria-hidden="true">✎</span><a data-autor></a></span>
                             <span><span aria-hidden="true">↥</span><span data-enviado></span></span>
                         </div>
                         <form class="moderation-form" data-formulario="moderar">

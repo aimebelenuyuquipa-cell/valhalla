@@ -4,16 +4,17 @@
 import { supabase } from './supabase.js';
 import { sesionActual, sesionLista, pedirInicioDeSesion, ajustarASesion } from './auth.js';
 import { comprimirImagen, ImagenDemasiadoPesada } from './imagenes.js';
-import { fechaDeEvento, haceCuanto, fechaLocalAIso, ahoraParaInput, plural, ponerAvatar } from './formato.js';
+import { fechaDeEvento, haceCuanto, fechaLocalAIso, ahoraParaInput, plural, ponerAvatar, urlPerfil } from './formato.js';
+import { puedeBorrar, borrarEvento, borrarComentario } from './publicaciones.js';
 
 // eventos tiene dos referencias a perfiles (autor y moderador), por eso el autor se pide
 // nombrando la clave foránea. evento_activo es una función de la base que se pide como
 // si fuera una columna. Las capturas vinculadas se muestran en los eventos del historial.
 const CAMPOS_EVENTO = `
-    id, titulo, descripcion, fecha_hora, lugar, portada_path, created_at, evento_activo,
-    autor:perfiles!eventos_autor_id_fkey(nombre_visible, avatar_url),
+    id, autor_id, titulo, descripcion, fecha_hora, lugar, portada_path, created_at, evento_activo,
+    autor:perfiles!eventos_autor_id_fkey(nombre_usuario, nombre_visible, avatar_url),
     inscripciones(usuario_id, created_at, usuario:perfiles(nombre_visible, avatar_url)),
-    comentarios(id, texto, created_at, autor:perfiles(nombre_visible, avatar_url)),
+    comentarios(id, texto, created_at, autor:perfiles(nombre_usuario, nombre_visible, avatar_url)),
     capturas(id, titulo, created_at, captura_imagenes!inner(path, orden))
 `;
 
@@ -51,10 +52,25 @@ function urlCaptura(path) {
 
 // Armado de tarjetas --------------------------------------------------------------------
 
-function crearComentario(comentario) {
+// Un enlace al perfil del autor. Si el perfil no llegó, queda solo el nombre.
+function enlazarPerfil(enlace, perfil) {
+    enlace.textContent = perfil?.nombre_visible ?? 'Alguien';
+    if (perfil?.nombre_usuario) {
+        enlace.href = urlPerfil(perfil.nombre_usuario);
+    }
+}
+
+function crearComentario(comentario, tarjeta) {
     const nodo = plantillaComentario.content.firstElementChild.cloneNode(true);
     ponerAvatar(nodo.querySelector('[data-avatar]'), comentario.autor);
-    nodo.querySelector('[data-nombre]').textContent = comentario.autor?.nombre_visible ?? 'Alguien';
+    enlazarPerfil(nodo.querySelector('[data-nombre]'), comentario.autor);
+    const borrar = nodo.querySelector('[data-accion="borrar-comentario"]');
+    borrar.setAttribute('aria-label', `Borrar el comentario de ${comentario.autor?.nombre_visible ?? 'alguien'}`);
+    borrar.addEventListener('click', async () => {
+        if (await borrarComentario(comentario)) {
+            await recargarTarjeta(tarjeta);
+        }
+    });
     nodo.querySelector('[data-texto]').textContent = comentario.texto;
     const cuando = nodo.querySelector('[data-cuando]');
     cuando.dateTime = comentario.created_at;
@@ -73,7 +89,14 @@ function crearTarjeta(evento) {
         campo('portada').hidden = false;
     }
     ponerAvatar(campo('autor-avatar'), evento.autor);
-    campo('autor-nombre').textContent = evento.autor?.nombre_visible ?? 'Alguien';
+    enlazarPerfil(campo('autor-nombre'), evento.autor);
+    const botonBorrar = tarjeta.querySelector('[data-accion="borrar-evento"]');
+    botonBorrar.hidden = !puedeBorrar(evento.autor_id);
+    botonBorrar.addEventListener('click', async () => {
+        if (await borrarEvento(evento)) {
+            await cargarTodo();
+        }
+    });
     campo('publicado').textContent = `publicado ${haceCuanto(evento.created_at)}`;
     campo('fecha').textContent = fechaDeEvento(evento.fecha_hora);
     campo('titulo').textContent = evento.titulo;
@@ -107,7 +130,7 @@ function crearTarjeta(evento) {
     // Comentarios
     const comentarios = evento.comentarios ?? [];
     campo('comentarios-cantidad').textContent = plural(comentarios.length, 'comentario', 'comentarios');
-    campo('comentarios').append(...comentarios.map(crearComentario));
+    campo('comentarios').append(...comentarios.map((comentario) => crearComentario(comentario, tarjeta)));
     campo('sin-comentarios').hidden = comentarios.length > 0;
     tarjeta.querySelector('[data-formulario="comentario"]').addEventListener('submit', (e) => comentar(e, tarjeta));
 
@@ -364,3 +387,5 @@ await sesionLista;
 await cargarTodo();
 // Al iniciar o cerrar sesión cambian los botones y el estado de "Me sumo".
 document.addEventListener('valhalla:sesion', cargarTodo);
+// Si se borra una captura desde la galería, puede desaparecer del historial.
+document.addEventListener('valhalla:captura-borrada', () => cargarHistorial({ reiniciar: true }));
