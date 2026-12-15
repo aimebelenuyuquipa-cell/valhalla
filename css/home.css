@@ -2654,3 +2654,68 @@ button.filter-link:focus-visible,
 .discussion-details a {
     color: inherit;
 }
+
+/* Contadores de la portada ------------------------------------------------------------- */
+
+.hero-stats {
+    display: flex;
+    gap: 36px;
+    margin: 34px 0 0;
+}
+
+.hero-stats div {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.hero-stats dt {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.hero-stats dd {
+    margin: 0;
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.4rem;
+    /* Georgia dibuja los números "antiguos", donde el 0 parece una O. */
+    font-variant-numeric: lining-nums;
+    line-height: 1;
+}
+
+/* Accesibilidad ------------------------------------------------------------------------ */
+
+/* Enlace para saltar la navegación con el teclado: solo se ve cuando tiene el foco. */
+.skip-link {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2000;
+    padding: 10px 16px;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #022936;
+    font-weight: 700;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+/* El destino del salto recibe el foco, pero no necesita marcarse. */
+#contenido:focus {
+    outline: none;
+}
+
+/* Bootstrap quita el contorno de foco de los botones .btn y los estilos del sitio
+   reemplazan su sombra, así que sin esta regla no se ve qué botón tiene el foco. */
+.btn:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #f8e3ae;
+    outline-offset: 2px;
+}

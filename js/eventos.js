@@ -95,6 +95,7 @@ function crearTarjeta(evento) {
     botonBorrar.addEventListener('click', async () => {
         if (await borrarEvento(evento)) {
             await cargarTodo();
+            document.dispatchEvent(new CustomEvent('valhalla:evento-borrado', { detail: { id: evento.id } }));
         }
     });
     campo('publicado').textContent = `publicado ${haceCuanto(evento.created_at)}`;

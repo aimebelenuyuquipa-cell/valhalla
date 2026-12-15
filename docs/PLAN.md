@@ -102,8 +102,11 @@ js/
   perfil.js           Datos del perfil, estado de las publicaciones propias y edición
   publicaciones.js    Borrado de eventos, capturas y comentarios, con sus archivos
   moderacion.js       Eventos y capturas pendientes
+  contadores.js       Contadores de eventos y capturas aprobados en la portada
+  ventanas.js         Foco del teclado al abrir y cerrar las ventanas emergentes
 supabase/
   migrations/         Scripts SQL de tablas, políticas y triggers, en orden
+  revision-seguridad.sql  Revisión de las reglas de acceso para el SQL Editor
 docs/
 ```
 
@@ -339,6 +342,12 @@ Para probar los permisos hacen falta al menos dos cuentas: una con rol `usuario`
 4. Actualizar el `README.md` con una descripción del proyecto, la URL del sitio y cómo probarlo en una computadora.
 
 **Listo cuando:** todas las funciones de la tabla [Funciones](#funciones) funcionan en el sitio publicado y la revisión de seguridad no encuentra accesos indebidos.
+
+> **Nota:** La revisión de seguridad incluye también algunos intentos que tienen que estar permitidos, como leer un evento aprobado sin sesión o sumarse a un evento. Sirven de control: si una regla bloqueara todo por error, esos intentos lo mostrarían. Por eso cada fila compara lo esperado con lo que pasó, y la columna **ok** dice `sí` cuando coinciden.
+>
+> En la revisión de accesibilidad, los botones con estilo de Bootstrap no mostraban el foco del teclado, porque Bootstrap quita el contorno y los estilos del sitio reemplazan la sombra que lo sustituye. Una regla al final de `css/home.css` lo vuelve a mostrar. Cada página tiene además un enlace **Saltar al contenido**, que aparece con la primera pulsación de `Tab`.
+>
+> Las ventanas que el sitio abre desde JavaScript (el detalle de una captura y las de edición del perfil) no recibían el foco, porque el navegador solo lo mueve cuando la ventana se abre con un botón `popovertarget`. `js/ventanas.js` lleva el foco al primer control de cualquier ventana al abrirla y lo devuelve al elemento que la abrió al cerrarla.
 
 ## Conceptos clave
 

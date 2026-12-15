@@ -9,9 +9,11 @@
         <link href="css/styles.css" rel="stylesheet" />
         <link href="css/home.css" rel="stylesheet" />
         <script type="module" src="js/auth.js"></script>
+        <script type="module" src="js/ventanas.js"></script>
         <script type="module" src="js/moderacion.js"></script>
     </head>
     <body>
+        <a class="skip-link" href="#contenido">Saltar al contenido</a>
         <nav class="navbar valhalla-nav" aria-label="Navegación principal">
             <div class="container nav-inner">
                 <a class="navbar-brand brand" href="index.html" aria-label="Valhalla, inicio">
@@ -39,7 +41,7 @@
             </div>
         </nav>
 
-        <main>
+        <main id="contenido" tabindex="-1">
             <!-- Esta página solo la usan moderadores y admins. moderacion.js redirige a la
                  portada a cualquier otra persona, pero lo que realmente impide aprobar sin
                  permiso son las políticas de la base de datos. -->

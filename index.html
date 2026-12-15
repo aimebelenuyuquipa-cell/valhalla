@@ -9,10 +9,13 @@
         <link href="css/styles.css" rel="stylesheet" />
         <link href="css/home.css" rel="stylesheet" />
         <script type="module" src="js/auth.js"></script>
+        <script type="module" src="js/ventanas.js"></script>
         <script type="module" src="js/eventos.js"></script>
         <script type="module" src="js/galeria.js"></script>
+        <script type="module" src="js/contadores.js"></script>
     </head>
     <body>
+        <a class="skip-link" href="#contenido">Saltar al contenido</a>
         <nav class="navbar valhalla-nav" aria-label="Navegación principal">
             <div class="container nav-inner">
                 <a class="navbar-brand brand" href="index.html" aria-label="Valhalla, inicio">
@@ -40,7 +43,7 @@
                 </div>
             </div>
         </nav>
-        <header class="hero">
+        <header class="hero" id="contenido" tabindex="-1">
             <div class="hero-orbit hero-orbit-one" aria-hidden="true"></div>
             <div class="hero-orbit hero-orbit-two" aria-hidden="true"></div>
             <div class="container hero-content">
@@ -52,6 +55,17 @@
                     <a class="btn btn-primary hero-button" href="#eventos">Ver eventos <span aria-hidden="true">↓</span></a>
                     <a class="btn btn-outline-light hero-button-secondary" href="#galeria">Explorar galería</a>
                 </div>
+                <!-- contadores.js completa los números con lo aprobado y muestra la lista. -->
+                <dl class="hero-stats" data-contadores hidden>
+                    <div>
+                        <dt>Eventos</dt>
+                        <dd data-contador="eventos"></dd>
+                    </div>
+                    <div>
+                        <dt>Capturas</dt>
+                        <dd data-contador="capturas"></dd>
+                    </div>
+                </dl>
                 <div class="hero-note"><span class="note-line"></span> Compartimos lo que vivimos, juntos.</div>
             </div>
             <div class="hero-index" aria-hidden="true">01 / COMUNIDAD</div>
