@@ -9,7 +9,7 @@ Valhalla es el espacio digital de una comunidad que comparte capturas de un vide
 El trabajo se reparte en dos planes que avanzan al mismo tiempo:
 
 - **Configuración de cuentas:** la dueña del proyecto crea y configura las cuentas de GitHub, Supabase, Discord y Gmail siguiendo el [plan de configuración](PLAN-CONFIGURACION.md). Al terminar, invita al equipo a su proyecto de Supabase y le pasa la URL y la clave pública.
-- **Desarrollo:** el equipo de desarrollo construye el sitio siguiendo este plan. Mientras la configuración no está lista, trabaja con un proyecto de Supabase propio (ver [Entornos](#entornos)).
+- **Desarrollo:** el equipo de desarrollo construye el sitio siguiendo este plan, con el proyecto de Supabase de la dueña del proyecto (ver [Un solo proyecto de Supabase](#un-solo-proyecto-de-supabase)).
 
 ### Indicaciones para quien implementa
 
@@ -62,7 +62,6 @@ El repositorio contiene la maqueta estática del sitio:
 
 - `index.html` tiene la portada, la galería con tres tarjetas de ejemplo, el muro con un evento de ejemplo y dos ventanas emergentes hechas con el atributo `popover` de HTML: **Subir nueva captura** y **Crea un evento**. Los formularios todavía no envían datos.
 - `css/styles.css` contiene Bootstrap y los estilos base de la plantilla original. `css/home.css` contiene los estilos propios de Valhalla.
-- `docs/bosquejos/` contiene los bocetos a mano del diseño.
 - `docs/PLAN-CONFIGURACION.md` es el plan con el que la dueña del proyecto configura las cuentas.
 - `.github/workflows/supabase-keepalive.yml` es el workflow que mantiene activo el proyecto de Supabase (ver [Mantener activo el proyecto](#mantener-activo-el-proyecto)).
 
@@ -106,26 +105,21 @@ supabase/
 docs/
 ```
 
-Cada script de `supabase/migrations/` lleva un número al principio para indicar el orden, por ejemplo `0001_perfiles.sql` y `0002_eventos.sql`. Un script que ya se ejecutó en Supabase no se modifica: los cambios posteriores van en un script nuevo. Así se puede reconstruir la base de datos desde cero ejecutando los scripts en orden, y cada cambio queda registrado en el historial de Git.
+Cada script de `supabase/migrations/` lleva un número al principio para indicar el orden, por ejemplo `0001_perfiles.sql` y `0003_eventos.sql`. Un script que ya se ejecutó en Supabase no se modifica: los cambios posteriores van en un script nuevo. Así se puede reconstruir la base de datos desde cero ejecutando los scripts en orden, y cada cambio queda registrado en el historial de Git.
 
 ### Probar en la computadora
 
-Si se abre `index.html` con doble clic, el sitio no se conecta con Supabase, porque el navegador bloquea los módulos de JavaScript en archivos abiertos desde el disco (`file://`). Para probar el sitio se usa la extensión **Live Server** de Visual Studio Code, que lo sirve en `http://127.0.0.1:5500` y recarga la página con cada cambio. Esa dirección figura como URL de redirección autorizada en los dos proyectos de Supabase.
+Si se abre `index.html` con doble clic, el sitio no se conecta con Supabase, porque el navegador bloquea los módulos de JavaScript en archivos abiertos desde el disco (`file://`). Para probar el sitio se usa la extensión **Live Server** de Visual Studio Code, que lo sirve en `http://127.0.0.1:5500` y recarga la página con cada cambio. Esa dirección figura como URL de redirección autorizada en el proyecto de Supabase.
 
-### Entornos
+### Un solo proyecto de Supabase
 
-El sitio usa dos proyectos de Supabase:
+El sitio usa un único proyecto de Supabase, el de la dueña del proyecto. Lo usan tanto el sitio publicado en GitHub Pages como las pruebas en Live Server. Para un proyecto de este tamaño, un segundo proyecto de pruebas duplicaría la configuración (Discord, correo, URLs autorizadas) sin una ventaja clara.
 
-| Entorno | Proyecto | Dueño | Uso |
-|---|---|---|---|
-| Producción | `valhalla` | La dueña del proyecto | El sitio publicado en GitHub Pages |
-| Desarrollo | Un proyecto propio del equipo | El equipo de desarrollo | Las pruebas en Live Server |
+Como las pruebas se hacen sobre la base de datos real, hay que tener en cuenta lo siguiente:
 
-`js/config.js` elige el proyecto según la dirección de la página: si es `aimebelenuyuquipa-cell.github.io`, usa producción; en cualquier otra dirección, usa desarrollo. Así, el mismo código funciona en los dos entornos sin cambios.
-
-Las migraciones de `supabase/migrations/` se aplican primero en desarrollo. Al cerrar cada fase, antes de abrir el pull request hacia `main`, se aplican en producción en el mismo orden. Como los dos proyectos se construyen con los mismos scripts, quedan iguales.
-
-En el proyecto de desarrollo, el inicio de sesión con email usa el servicio de correo incluido en Supabase, que alcanza para las pruebas porque solo envía a los miembros del proyecto. Si el equipo necesita probar el inicio de sesión con Discord en desarrollo, crea una aplicación de Discord propia con la URL de redirección de ese proyecto.
+- Las migraciones nuevas se aplican en cuanto están listas, y el sitio publicado las ve enseguida. Por eso cada migración agrega cosas sin romper lo que ya usa el sitio publicado: por ejemplo, una tabla nueva no molesta a una versión del sitio que todavía no la usa.
+- El contenido de prueba (eventos, capturas, comentarios) se borra al terminar de probar. Mientras está pendiente de moderación, solo lo ven su autor y los moderadores, así que no aparece en el sitio público.
+- Las pruebas de permisos que modifican datos se hacen dentro de una transacción que se deshace al final, para no dejar restos.
 
 ## Límites del plan gratuito de Supabase
 
@@ -245,7 +239,7 @@ Antes de subir, `js/imagenes.js` dibuja cada imagen en un `canvas`, la reduce a 
 
 ## Correo para el inicio de sesión
 
-El inicio de sesión con email envía un enlace por correo. El servicio de correo incluido en Supabase envía como máximo 2 emails por hora y solo a los miembros del proyecto, así que no sirve para el sitio publicado. En producción, Supabase envía los correos a través del servidor SMTP de una cuenta de Gmail creada para el proyecto. Google limita la cantidad de correos diarios de una cuenta personal; para una comunidad chica alcanza de sobra.
+El inicio de sesión con email envía un enlace por correo. El servicio de correo incluido en Supabase envía como máximo 2 emails por hora y solo a los miembros del proyecto, así que no sirve para el sitio publicado. Por eso, Supabase envía los correos a través del servidor SMTP de una cuenta de Gmail creada para el proyecto. Google limita la cantidad de correos diarios de una cuenta personal; para una comunidad chica alcanza de sobra.
 
 La dueña del proyecto configura la cuenta de Gmail, la conexión SMTP y las plantillas de correo en español con el [paso 9 del plan de configuración](PLAN-CONFIGURACION.md#paso-9-crear-el-correo-del-proyecto-y-conectarlo-con-supabase). La contraseña de aplicación de Gmail queda solo en Supabase.
 
@@ -253,14 +247,14 @@ Con SMTP propio, Supabase arranca con un límite de 30 emails por hora, que se a
 
 ## Mantener activo el proyecto
 
-Si el proyecto de producción tiene muy poca actividad durante una semana, Supabase lo pausa. El workflow `.github/workflows/supabase-keepalive.yml` lo evita: corre todos los días y hace una consulta de lectura a la tabla `perfiles` con la clave pública. También se puede ejecutar a mano desde la pestaña **Actions** del repositorio, con el botón **Run workflow**.
+Si el proyecto de Supabase tiene muy poca actividad durante una semana, Supabase lo pausa. El workflow `.github/workflows/supabase-keepalive.yml` lo evita: corre todos los días y hace una consulta de lectura a la tabla `perfiles` con la clave pública. También se puede ejecutar a mano desde la pestaña **Actions** del repositorio, con el botón **Run workflow**.
 
 El workflow usa los secretos `SUPABASE_URL` y `SUPABASE_PUBLIC_KEY`, que la dueña del proyecto carga en el [paso 4 del plan de configuración](PLAN-CONFIGURACION.md#paso-4-guardar-los-datos-de-supabase-en-github). Según el estado del proyecto, el resultado es distinto:
 
 | Situación | Resultado |
 |---|---|
 | Los secretos no existen | Termina sin error y muestra un aviso. |
-| La tabla `perfiles` todavía no existe en producción | Termina sin error y muestra un aviso. |
+| La tabla `perfiles` todavía no existe | Termina sin error y muestra un aviso. |
 | La tabla existe | Termina con el mensaje "Supabase respondió correctamente." |
 | Supabase no responde o rechaza la clave | Falla, y GitHub avisa por email a la dueña del repositorio. |
 
@@ -268,33 +262,27 @@ El workflow usa los secretos `SUPABASE_URL` y `SUPABASE_PUBLIC_KEY`, que la due�
 
 ## Fases de trabajo
 
-Cada fase termina con algo que funciona. El trabajo se hace en la rama `agenteTest` y se prueba con Live Server contra el proyecto de desarrollo. Al terminar cada fase, se aplican las migraciones nuevas en producción y se abre un pull request de `agenteTest` hacia `main`; al aprobarlo, GitHub Pages publica los cambios.
+Cada fase termina con algo que funciona. El trabajo se hace en la rama `agenteTest` y se prueba con Live Server. Al terminar cada fase, los cambios pasan de `agenteTest` a `main` y GitHub Pages los publica.
 
 Para probar los permisos hacen falta al menos dos cuentas: una con rol `usuario` y otra con rol `moderador`. Con Gmail se pueden crear direcciones de prueba que llegan a la misma casilla agregando `+` y una palabra antes de la arroba, por ejemplo `nombre+prueba1@gmail.com`.
 
 ### Fase 0: preparar el entorno
 
-Esta fase no depende del plan de configuración: solo usa el proyecto de desarrollo.
+1. Crear `js/config.js` con la URL y la clave pública del proyecto de Supabase que envía la dueña del proyecto.
+2. Crear `js/supabase.js` con el cliente compartido y la carpeta `supabase/migrations/`.
 
-1. Crear el proyecto de Supabase de desarrollo en la cuenta del equipo, en la región South America (São Paulo).
-2. En ese proyecto, en **Authentication > URL Configuration**, cargar `http://127.0.0.1:5500/` como **Site URL** y agregar `http://127.0.0.1:5500/**` en **Redirect URLs**.
-3. Crear `js/config.js` con la URL y la clave pública de los dos entornos, y la lógica que elige el entorno según la dirección de la página (ver [Entornos](#entornos)). Mientras falten los datos de producción, dejar marcadores `PRODUCCION_URL` y `PRODUCCION_CLAVE_PUBLICA`.
-4. Crear `js/supabase.js` con el cliente compartido y la carpeta `supabase/migrations/`.
-
-**Listo cuando:** el sitio abre con Live Server y la consola del navegador muestra que el cliente de Supabase se conecta con el proyecto de desarrollo.
-
-Cuando la dueña del proyecto termina el plan de configuración, se reemplazan los marcadores de `js/config.js` por la URL y la clave pública de producción que ella envía.
+**Listo cuando:** el sitio abre con Live Server y la consola del navegador muestra que el cliente de Supabase se conecta.
 
 ### Fase 1: cuentas y perfiles
 
 1. Crear la tabla `perfiles`, el tipo `rol`, las funciones `crear_perfil()`, `private.es_moderador()` y `proteger_perfil()`, y los permisos de columna y las políticas de `perfiles`.
-2. Incluir en la misma migración la creación de perfiles para los usuarios que ya existen en `auth.users`. En producción hay al menos uno: el usuario de Discord que la dueña del proyecto crea al probar el inicio de sesión en el [paso 6 del plan de configuración](PLAN-CONFIGURACION.md#paso-6-conectar-discord).
+2. Incluir en la misma migración la creación de perfiles para los usuarios que ya existen en `auth.users`. Hay al menos uno: el usuario de Discord que la dueña del proyecto crea al probar el inicio de sesión en el [paso 6 del plan de configuración](PLAN-CONFIGURACION.md#paso-6-conectar-discord).
 3. Reemplazar los enlaces **Iniciar sesión** por una ventana con dos opciones: **Continuar con Discord** y **Recibir un enlace por email**. El inicio de sesión vuelve a la misma página desde la que se pidió, así funciona igual en Live Server y en GitHub Pages.
 4. Mostrar el avatar (o la inicial) y el nombre en la barra de navegación cuando hay sesión, con la opción de cerrarla.
 5. Pedir el nombre de usuario a las cuentas de email en su primer inicio de sesión.
-6. Asignar roles desde el **Table Editor** de Supabase. En desarrollo: `admin` a una cuenta del equipo y `moderador` a una cuenta de prueba. En producción: `admin` a la cuenta de la dueña del proyecto.
+6. Asignar roles desde el **Table Editor** de Supabase: `admin` a la cuenta de la dueña del proyecto y `moderador` a una cuenta del equipo.
 
-**Listo cuando:** una cuenta de Discord y una de email pueden entrar y salir, cada una tiene su fila en `perfiles` y un usuario común no puede cambiarse el rol. Después de aplicar la migración en producción y pasar los cambios a `main`, el workflow **Mantener activo Supabase** termina con el mensaje "Supabase respondió correctamente."
+**Listo cuando:** una cuenta de Discord y una de email pueden entrar y salir, cada una tiene su fila en `perfiles` y un usuario común no puede cambiarse el rol. Después de pasar los cambios a `main`, el workflow **Mantener activo Supabase** termina con el mensaje "Supabase respondió correctamente."
 
 ### Fase 2: eventos y moderación de eventos
 
